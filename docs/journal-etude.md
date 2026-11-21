@@ -60,7 +60,11 @@ Critères écartés volontairement : la « qualité d'analyse » ou la capacité
   *Effet* : l'erreur a disparu sur l'essai suivant.
 - **v3** — *Erreur observée* : un modèle a pris un paramètre de la mesure (« 5 % ») pour un coût.
   *Changement* : le chiffrage désigne uniquement le coût ou le financement budgétaire en euros, pas les pourcentages, plafonds ou quantités qui décrivent la mesure.
-  Doublé d'un garde-fou dans le code (voir ci-dessous). *Effet* : à mesurer.
+  Doublé d'un garde-fou dans le code (voir ci-dessous).
+  *Effet* : le prompt seul a suffi. Les quatre modèles ne renvoient plus que les deux vrais coûts, et GPT Sol
+  ne mélange plus paramètres et montants. Le garde-fou n'a pas eu à intervenir : il reste un filet de sécurité.
+  *Leçon* : des contre-exemples concrets dans le prompt (« une hausse de 5 % n'est pas un chiffrage ») corrigent
+  mieux qu'une définition abstraite.
 
 ## Garde-fous côté code (ce que le prompt ne garantit pas)
 
@@ -97,6 +101,9 @@ Critères écartés volontairement : la « qualité d'analyse » ou la capacité
 - **Un texte de test trop simple ne départage personne.** Sur un programme fictif court, les quatre modèles font un sans-faute : les différences apparaîtront sur de vrais programmes, longs et ambigus.
 - **Les modèles ne se trompent pas tous de la même façon.** L'un mal attribue un montant, un autre confond paramètre et coût, un autre écrit « null » en texte. Chaque erreur a nourri soit le prompt, soit un garde-fou.
 - **On ne compare pas des tokens entre fournisseurs.** Pour un même texte, les compteurs diffèrent du simple au double : seul le coût en euros ou en dollars est comparable.
+- **Vérifier qu'on mesure la bonne version.** Un essai a tourné sur l'ancien code sans qu'on s'en rende compte
+  (la compilation n'avait pas pris les derniers fichiers). C'est le nombre de tokens d'entrée, plus élevé avec le
+  nouveau prompt, qui a servi d'empreinte. Un comparatif doit toujours pouvoir prouver quelle version il évalue.
 - **Le coût n'est pas un frein pour expérimenter.** Les essais sur texte court coûtent quelques centimes. Ce qui coûte, c'est de relancer sans méthode.
 
 ---
