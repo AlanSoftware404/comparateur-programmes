@@ -75,6 +75,26 @@ class ExtractionServiceTest {
         assertThat(resultat.metriques().nbChiffragesVerifies()).isEqualTo(1);
     }
 
+    @Test
+    void unChiffrageEcritEnTexteNullEstTraiteCommeAbsent() {
+        // Cas réel observé avec Haiku : la chaîne "null" au lieu d'un vrai null
+        ClientLlm llm = reponseFixe(new ExtractionLlm(List.of(
+                new Mesure(Theme.EDUCATION, "Plafonnement des classes de primaire.",
+                        "Le nombre d'élèves par classe sera plafonné à 24 en primaire.", "null"),
+                new Mesure(Theme.SANTE, "Création de maisons de santé.",
+                        "Nous créerons 500 maisons de santé pluriprofessionnelles dans les territoires sous-dotés d'ici 2030.",
+                        " Non précisé. "))));
+        var extraction = new ExtractionService(llm, DonneesDeTest.catalogue(), new VerificateurCitations(), new CalculateurCout());
+
+        ResultatExtraction resultat = extraction.extraire(DonneesDeTest.TEXTE, "test");
+
+        assertThat(resultat.mesures()).allSatisfy(m -> {
+            assertThat(m.chiffrageAnnonce()).isNull();
+            assertThat(m.statutChiffrage()).isEqualTo(StatutChiffrage.AUCUN);
+        });
+        assertThat(resultat.metriques().nbChiffrages()).isZero();
+    }
+
     private static ClientLlm reponseFixe(ExtractionLlm extraction) {
         return new ClientLlm() {
             @Override

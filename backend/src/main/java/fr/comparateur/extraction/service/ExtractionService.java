@@ -64,7 +64,8 @@ public class ExtractionService {
         return new ResultatExtraction(cleModele, mesures, metriques);
     }
 
-    private MesureVerifiee verifier(Mesure mesure, String texte) {
+    private MesureVerifiee verifier(Mesure brute, String texte) {
+        Mesure mesure = brute.avecChiffrageNormalise();
         boolean citationVerifiee = verificateur.estPresente(mesure.citation(), texte);
         return MesureVerifiee.de(mesure, citationVerifiee,
                 verificateur.statutChiffrage(mesure.chiffrageAnnonce(), mesure.citation(), citationVerifiee));
