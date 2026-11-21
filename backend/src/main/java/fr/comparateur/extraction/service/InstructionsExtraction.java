@@ -19,8 +19,11 @@ final class InstructionsExtraction {
             - resume : une seule phrase neutre et descriptive (ce que la mesure change, et pour qui).
               Aucun jugement de valeur, aucun adjectif évaluatif, pas de reprise des formules de campagne.
             - theme : le thème le plus adapté parmi la liste imposée.
-            - chiffrageAnnonce : le coût, le montant ou le financement que le texte annonce pour cette mesure,
-              recopié tel quel. Mets null si le texte n'en donne pas. N'estime jamais un montant toi-même.
+            - chiffrageAnnonce : uniquement le coût budgétaire ou le financement en euros que le texte annonce
+              pour cette mesure, recopié tel quel. Les pourcentages, plafonds, seuils et quantités qui décrivent
+              la mesure elle-même (une hausse de 5 %, jusqu'à 5 000 euros par personne, 300 000 logements)
+              ne sont pas un chiffrage. Mets null si le texte n'annonce aucun coût ni financement.
+              N'estime jamais un montant toi-même.
               Un montant ne s'applique qu'à la mesure à laquelle le texte le rattache explicitement : ne le
               reporte jamais sur une mesure voisine. Quand tu renseignes un chiffrage, la citation doit
               inclure le passage du texte qui le contient.

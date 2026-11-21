@@ -2,6 +2,7 @@ package fr.comparateur.extraction.service;
 
 import java.text.Normalizer;
 import java.util.Locale;
+import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Component;
 
@@ -32,17 +33,22 @@ public class VerificateurCitations {
         return normaliser(texteSource).contains(c);
     }
 
+    /** Un chiffrage doit parler d'argent : euro, €, million, milliard (et leurs abréviations). */
+    private static final Pattern SOMME_ARGENT = Pattern.compile("euro|€|\\bmd\\b|\\bmds\\b|\\bm€|million|milliard");
+
     /**
-     * Un chiffrage n'est vérifié que s'il figure dans la citation de sa propre mesure,
-     * elle-même vérifiée dans la source. Empêche d'attribuer à une mesure le montant d'une autre.
+     * Un chiffrage n'est vérifié que s'il figure dans la citation de sa propre mesure, elle-même vérifiée
+     * dans la source (empêche d'attribuer à une mesure le montant d'une autre), et s'il exprime une somme
+     * d'argent (empêche de prendre un paramètre de la mesure, comme « 5 % », pour un coût).
      */
     public StatutChiffrage statutChiffrage(String chiffrage, String citation, boolean citationVerifiee) {
         if (chiffrage == null || chiffrage.isBlank()) {
             return StatutChiffrage.AUCUN;
         }
-        boolean dansCitation = citation != null
-                && normaliser(citation).contains(nettoyerBords(normaliser(chiffrage)));
-        return citationVerifiee && dansCitation ? StatutChiffrage.VERIFIE : StatutChiffrage.NON_VERIFIE;
+        String normalise = normaliser(chiffrage);
+        boolean dansCitation = citation != null && normaliser(citation).contains(nettoyerBords(normalise));
+        boolean sommeArgent = SOMME_ARGENT.matcher(normalise).find();
+        return citationVerifiee && dansCitation && sommeArgent ? StatutChiffrage.VERIFIE : StatutChiffrage.NON_VERIFIE;
     }
 
     static String normaliser(String s) {

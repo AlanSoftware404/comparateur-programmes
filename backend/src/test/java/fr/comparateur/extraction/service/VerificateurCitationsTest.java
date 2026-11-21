@@ -87,4 +87,19 @@ class VerificateurCitationsTest {
         assertThat(verificateur.statutChiffrage("1,2 milliard d'euros", CITATION_HEURES_SUP, false))
                 .isEqualTo(StatutChiffrage.NON_VERIFIE);
     }
+
+    @Test
+    void rejetteUnParametreDeLaMesurePrisPourUnCout() {
+        // Cas réel observé avec GPT Sol : « 5 % » renvoyé comme chiffrage de la hausse du salaire minimum
+        String citationSalaire = "Nous augmenterons le salaire minimum de 5 % dès la première année du mandat.";
+        assertThat(verificateur.statutChiffrage("5 %", citationSalaire, true)).isEqualTo(StatutChiffrage.NON_VERIFIE);
+    }
+
+    @Test
+    void accepteLesDifferentesFaconsDExprimerUneSomme() {
+        String citation = "Ce plan coûtera 3 Md€ par an, soit 15 milliards sur le quinquennat, dont 800 M€ dès 2027.";
+        assertThat(verificateur.statutChiffrage("3 Md€ par an", citation, true)).isEqualTo(StatutChiffrage.VERIFIE);
+        assertThat(verificateur.statutChiffrage("15 milliards sur le quinquennat", citation, true)).isEqualTo(StatutChiffrage.VERIFIE);
+        assertThat(verificateur.statutChiffrage("800 M€ dès 2027", citation, true)).isEqualTo(StatutChiffrage.VERIFIE);
+    }
 }

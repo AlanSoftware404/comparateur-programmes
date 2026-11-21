@@ -1,95 +1,109 @@
 # Journal d'étude — Comparateur de programmes 2027
 
-> **À quoi sert ce fichier.** C'est la mémoire du projet, pour écrire à la fin une série de posts LinkedIn :
-> (1) faire connaître le site, (2) surtout, raconter la réflexion sur le choix des modèles et l'amélioration
-> de l'analyse des programmes.
+> **À quoi sert ce fichier.** C'est la mémoire de la **réflexion** du projet, pour écrire à la fin une série
+> de posts LinkedIn : faire connaître le site, et surtout montrer comment on choisit un modèle, quels
+> critères et compromis entrent en jeu, et comment on améliore pas à pas la pertinence de l'analyse.
 >
 > **Règles de mise à jour (pour Claude et Alan).**
-> - Ajouter une entrée à chaque décision, expérience ou découverte qui pèse sur le projet. Rien d'autre.
-> - Une entrée = le contexte en une ligne, ce qu'on a fait, **les chiffres**, **ce qu'on en retient**.
-> - Garder les surprises et les erreurs : ce sont les meilleurs posts.
-> - Ne jamais réécrire une entrée passée : ajouter une nouvelle entrée qui la corrige.
-> - Mettre à jour « Chiffres clés » et « Angles de posts » quand une entrée les change.
+> - Consigner le **raisonnement** : la question posée, les options, le critère qui a tranché, le compromis accepté,
+>   ce qu'on a appris. Les chiffres seulement quand ils servent un argument.
+> - Garder les erreurs et les surprises : elles font les meilleurs posts.
+> - Chaque évolution du prompt va dans « Évolution du prompt » : ce qui a changé, et pourquoi.
+> - Ne pas réécrire le passé : ajouter une entrée qui corrige ou complète.
 
 ---
 
-## Le projet en 5 lignes
+## Le projet en quelques lignes
 
-- Site qui récupère les programmes des candidats à la présidentielle 2027 et les compare avec l'IA.
-- Projet portfolio d'Alan (développeur Java/Spring, en reconversion vers l'AI engineering).
-- Principe non négociable : **neutralité et sourçage**. Aucune mesure affichée sans sa citation exacte et vérifiable.
-- Stack : Spring Boot 4.2 + Spring AI 2.1, Angular 22, monorepo.
-- Contexte : au 15/11/2026, 5 programmes publiés, 10 candidats avec de premières propositions, 13 sans programme.
+- Un site qui récupère les programmes des candidats à la présidentielle 2027 et les compare avec l'IA.
+- Projet portfolio d'Alan, développeur Java/Spring qui se forme à l'AI engineering.
+- Principe non négociable : **neutralité et sourçage**. Aucune mesure affichée sans sa citation exacte.
+- Contrainte de calendrier : fin 2026, la plupart des candidats n'ont pas encore publié de programme complet.
 
-## Chiffres clés (à jour au 21/11/2026)
+## Fil rouge des posts envisagés
 
-- Coût cumulé des appels LLM : **≈ 0,03 $** (5 essais).
-- 4 modèles comparés, 2 fournisseurs.
-- 25 tests automatisés côté backend, aucun n'appelle un vrai LLM.
+1. **Pourquoi la neutralité est d'abord un problème technique** : ce qu'on interdit à l'IA (noter, juger, estimer un coût) et pourquoi.
+2. **Choisir un modèle, c'est choisir des critères** : fidélité aux sources avant intelligence brute, puis coût et stabilité.
+3. **Mesurer plutôt que croire les fiches techniques** : construire un banc d'essai, même petit.
+4. **Ce que le prompt ne peut pas garantir** : pourquoi chaque sortie du LLM est revérifiée par du code.
+5. **Améliorer un prompt par les erreurs** : chaque version corrige une erreur réellement observée.
+6. **Les pièges d'un comparatif de modèles** : texte trop facile, unités non comparables, biais du testeur.
+7. **Expérimenter avec l'IA sans exploser son budget** : estimer avant de lancer, monter par paliers, plafonner, ne jamais payer deux fois.
 
-## Angles de posts envisagés
+---
 
-1. **Pourquoi ce projet**, et pourquoi la neutralité impose des choix techniques (pas de note ni de jugement par l'IA).
-2. **« Comment j'empêche un LLM d'inventer des citations »** : un vérificateur sans IA qui contrôle chaque citation contre la source.
-3. **« L'IA a attribué 1,2 milliard à la mauvaise mesure »** : la citation était exacte, le montant non. Pourquoi vérifier les citations ne suffit pas.
-4. **« 4 modèles, 2,5 centimes »** : méthode du banc d'essai, mesurer plutôt que choisir sur le papier.
-5. **Les pièges des comparatifs** : les tokens ne se comparent pas entre fournisseurs, un texte trop facile ne départage personne.
-6. **Développer avec un petit budget** : simulation avant chaque lancement, plafonds, recharge automatique coupée.
+## Critères de choix d'un modèle
+
+Par ordre de priorité, et pourquoi :
+
+1. **Fidélité aux sources.** Sur un sujet politique, une citation inventée ou un montant mal attribué discrédite tout le site. C'est le critère éliminatoire.
+2. **Exhaustivité.** Oublier des mesures d'un candidat est une forme de biais.
+3. **Stabilité.** Si deux passages sur le même texte donnent des résultats différents, la comparaison entre candidats n'est plus équitable.
+4. **Neutralité des formulations.** Résumés descriptifs, sans reprendre le vocabulaire de campagne.
+5. **Coût**, puis **vitesse** : secondaires pour un traitement fait une fois par programme, mais décisifs pendant le développement, où l'on relance souvent.
+
+Critères écartés volontairement : la « qualité d'analyse » ou la capacité à juger une mesure. On ne demande pas à l'IA d'avoir un avis.
+
+## Compromis identifiés
+
+- **Modèle haut de gamme ou économique ?** Piste retenue : un modèle économique pendant le développement, et le meilleur compromis fidélité/coût pour l'extraction finale. On ne tranche qu'après des mesures sur de vrais programmes.
+- **Un seul fournisseur ou plusieurs ?** On compare Anthropic et OpenAI sur deux gammes chacun, pour séparer l'effet du fournisseur de l'effet de la gamme.
+- **Changer de modèle en cours de projet** oblige à tout réextraire : sinon les candidats ne sont pas traités de la même façon. Le choix doit donc être fait tôt et documenté.
+- **Faire confiance au modèle ou vérifier ?** Toujours vérifier par du code ce qui peut l'être, même quand le modèle semble fiable. Le prompt oriente, le code garantit.
+- **Règle simple ou règle parfaite ?** Un garde-fou simple qui rate quelques cas rares vaut mieux qu'aucun garde-fou.
+
+## Évolution du prompt
+
+- **v1** — Extraire chaque mesure avec une citation mot pour mot, un résumé neutre, un thème imposé et le chiffrage annoncé ; ignorer slogans et constats ; ne jamais estimer un montant.
+- **v2** — *Erreur observée* : un coût annoncé pour une mesure a été reporté sur la mesure voisine.
+  *Changement* : un montant ne s'applique qu'à la mesure à laquelle le texte le rattache explicitement, et la citation doit inclure le passage chiffré.
+  *Effet* : l'erreur a disparu sur l'essai suivant.
+- **v3** — *Erreur observée* : un modèle a pris un paramètre de la mesure (« 5 % ») pour un coût.
+  *Changement* : le chiffrage désigne uniquement le coût ou le financement budgétaire en euros, pas les pourcentages, plafonds ou quantités qui décrivent la mesure.
+  Doublé d'un garde-fou dans le code (voir ci-dessous). *Effet* : à mesurer.
+
+## Garde-fous côté code (ce que le prompt ne garantit pas)
+
+- **Vérification des citations** : chaque citation est recherchée dans le texte source, sans IA. Seules les différences typographiques sont tolérées.
+- **Vérification des chiffrages** : un montant n'est validé que s'il figure dans la citation de sa propre mesure.
+- **Nettoyage des sorties** : un modèle a écrit le texte « null » au lieu de laisser un champ vide. « Sortie structurée » ne veut pas dire « données propres ».
+- **Limite découverte** : le code vérifie *d'où vient* une information, pas *ce qu'elle signifie*.
+- **Garde-fou sémantique minimal** : un chiffrage doit contenir une somme d'argent (euro, €, million, milliard). Règle simple, assumée imparfaite : elle peut rejeter un financement décrit sans montant, mais elle élimine les paramètres pris pour des coûts.
+
+## Réflexion sur les coûts
+
+- **Deux budgets à ne pas confondre.** L'abonnement de l'outil de développement (l'assistant de code) et la facturation à l'usage des API appelées par le site. Le premier ne paie pas le second.
+- **Estimer avant de dépenser.** Chaque banc d'essai peut d'abord tourner en simulation : il calcule un plafond pessimiste sans appeler aucun modèle. On ne lance rien dont on ne connaît pas le coût maximum.
+- **Monter par paliers.** Texte fictif d'abord (quelques centimes), puis un vrai programme, puis le banc complet, en décidant à chaque palier si le suivant vaut la dépense.
+- **Plafonner ce qui peut déraper.** Nombre maximum de tokens générés par appel, une seule relance en cas d'échec (chaque tentative est facturée), raisonnement étendu réduit au minimum (il est facturé comme de la sortie et n'apporte rien à une extraction).
+- **La vraie protection est chez le fournisseur.** Recharge automatique coupée et limites de dépense dans les consoles : le suivi dans le code sert à surveiller, pas à bloquer.
+- **Ne pas surconstruire le suivi.** Un tableau de bord de consommation aurait demandé une interface et un accès administrateur : c'est un deuxième produit. Le coût de chaque appel figure simplement dans le rapport du banc d'essai.
+- **Comparer en argent, jamais en tokens.** Chaque fournisseur découpe le texte à sa façon, et certains tarifs changent au-delà d'une longueur de texte (le classement des modèles peut s'inverser sur un programme long).
+- **Ne jamais payer deux fois.** Chaque extraction est enregistrée dès qu'elle se termine, et les meilleures seront réimportées en base plutôt que relancées.
+- **Le vrai coût, c'est l'itération sans méthode.** En production, chaque programme n'est extrait qu'une fois : le coût est marginal. Ce qui coûte, c'est de relancer au hasard pendant le développement, d'où les modèles économiques pour itérer.
+- **Pistes non encore exploitées** : cache de prompt pour les répétitions sur un même texte, traitement par lots (moins cher, mais différé).
 
 ---
 
 ## Décisions
 
-### D1 — 21/11/2026 — Pas de jugement de valeur par le LLM
-- « Progrès social » est un critère orienté : la même mesure est un progrès ou un recul selon le bord politique.
-- **Décision** : comparer sur des axes descriptifs (ce que la mesure change, pour qui). Aucune note générée.
-- Budgets : on extrait et compare les chiffrages **annoncés** par les candidats. Le LLM n'estime jamais un coût lui-même.
+- **Pas de jugement de valeur par l'IA.** « Progrès social » est un critère orienté : on compare sur des axes descriptifs (ce qui change, pour qui), et on n'utilise que les chiffrages annoncés par les candidats.
+- **Sécuriser l'IA avant tout le reste.** Le vrai risque du projet est la fiabilité de l'extraction : banc d'essai d'abord, base de données et interface ensuite.
+- **Même prompt pour tous les modèles et tous les candidats.** C'est une condition de l'équité.
+- **Petit budget, gros garde-fous.** Voir « Réflexion sur les coûts ».
 
-### D2 — 21/11/2026 — Dé-risquer l'IA avant tout le reste
-- Le vrai risque du projet : un LLM sait-il extraire des mesures fiables et sourcées d'un programme ?
-- **Décision** : construire d'abord un banc d'essai d'extraction, avant la base de données, le scraping et le front.
+## Enseignements des essais
 
-### D3 — 21/11/2026 — Choisir le modèle en le mesurant
-- Plutôt que de choisir sur les fiches techniques, banc d'essai **2 fournisseurs × 2 gammes** :
-  Claude Sonnet 5.5 et GPT-6.2 Sol (2 $ / 10 $ par million de tokens), Claude Haiku 5.5 et GPT-6 Luna (0,10 $ / 0,50 $).
-- Métriques : taux de citations vérifiées, taux de chiffrages vérifiés, nombre de mesures, stabilité entre répétitions, coût, durée.
-- Même prompt pour tous les modèles et tous les candidats : condition de la neutralité.
-
-### D4 — 21/11/2026 — Garde-fous budgétaires
-- Mode simulation qui estime le coût maximum sans appeler aucun modèle, à lancer avant chaque banc.
-- Plafond de 32 000 tokens de sortie par appel, une seule relance en cas d'échec, recharge automatique des crédits désactivée.
-- Suivi du coût intégré au rapport du banc d'essai plutôt qu'un tableau de bord dédié (éviter de construire un deuxième produit).
+- **Un texte de test trop simple ne départage personne.** Sur un programme fictif court, les quatre modèles font un sans-faute : les différences apparaîtront sur de vrais programmes, longs et ambigus.
+- **Les modèles ne se trompent pas tous de la même façon.** L'un mal attribue un montant, un autre confond paramètre et coût, un autre écrit « null » en texte. Chaque erreur a nourri soit le prompt, soit un garde-fou.
+- **On ne compare pas des tokens entre fournisseurs.** Pour un même texte, les compteurs diffèrent du simple au double : seul le coût en euros ou en dollars est comparable.
+- **Le coût n'est pas un frein pour expérimenter.** Les essais sur texte court coûtent quelques centimes. Ce qui coûte, c'est de relancer sans méthode.
 
 ---
 
-## Expériences
+## Pistes et questions ouvertes
 
-### E1 — 21/11/2026 — Haiku sur un programme fictif (9 mesures, 2 chiffrages)
-- **Résultat** : 9/9 mesures trouvées, 9/9 citations vérifiées, slogans ignorés, résumés neutres. Coût 0,0007 $.
-- **Mais** : le coût de 1,2 milliard des heures supplémentaires était aussi attribué à la hausse du salaire minimum.
-- **Leçon** : une citation exacte ne garantit pas que les données qui l'accompagnent le sont.
-- **Action** : un chiffrage n'est validé que s'il figure dans la citation vérifiée de **sa propre** mesure. Prompt précisé.
-
-### E2 — 21/11/2026 — Haiku, après la correction
-- **Résultat** : l'erreur d'attribution a disparu. Mais 2/9 chiffrages vérifiés seulement.
-- **Cause** : pour les mesures sans montant, Haiku a écrit le **texte** `"null"` au lieu d'une valeur vide.
-- **Leçon** : « sortie structurée » ne veut pas dire « données propres ». Il faut nettoyer côté code, sans compter sur le modèle.
-- **Action** : normalisation (`"null"`, `"aucun"`, `"n/a"`… deviennent une absence). Résultat ensuite : 9/9 et 2/2, pour 0,0012 $.
-
-### E3 — 21/11/2026 — Les 4 modèles sur le programme fictif
-- **Résultat** : les 4 obtiennent 9/9 mesures et 9/9 citations vérifiées. Coût total 0,025 $.
-  Sonnet 0,0144 $ (6,1 s) · GPT Sol 0,0092 $ (11,2 s) · Haiku 0,0011 $ (6,8 s) · GPT Luna 0,0004 $ (5,8 s).
-- **Surprise 1** : GPT Sol a mis « 5 % » comme chiffrage du salaire minimum, et la vérification l'a validé (le chiffre est bien dans la citation).
-  **Leçon** : le vérificateur contrôle *d'où vient* un chiffre, pas *ce qu'il représente*.
-- **Surprise 2** : pour le même texte, OpenAI compte 740 tokens d'entrée et Anthropic 1 588.
-  **Leçon** : on ne compare jamais des tokens entre fournisseurs, seulement des coûts en dollars.
-- **Limite** : le texte fictif est trop facile, il ne départage pas les modèles. Il faut de vrais programmes.
-- **Action proposée** (en attente) : prompt limitant le chiffrage au coût ou au financement en euros, et garde-fou qui exige une somme d'argent.
-
----
-
-## Questions ouvertes
-
-- Les modèles économiques tiennent-ils sur un vrai programme long (50 000 à 150 000 tokens) ?
-- Les résultats sont-ils stables d'une répétition à l'autre ?
-- Faut-il découper les programmes trop longs, et comment garder des citations fiables dans ce cas ?
+- Les modèles économiques restent-ils fidèles sur un programme long et dense ?
+- Quelle stabilité d'une répétition à l'autre, et à partir de quel écart devient-elle un problème d'équité ?
+- Comment découper un programme trop long sans perdre la fiabilité des citations ?
+- Faut-il faire relire les extractions par un second modèle, ou garder une vérification purement déterministe ?
