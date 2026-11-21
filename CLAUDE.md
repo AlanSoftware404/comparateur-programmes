@@ -22,7 +22,7 @@ le système doit gérer programmes partiels, déclarations éparses et mises à 
 
 ## Architecture (monorepo)
 ```
-backend/    Spring Boot 3.5.7, Java 21, Maven — API REST sur :8080
+backend/    Spring Boot 4.2, Spring AI 2.1 (BOM), Java 21, Maven — API REST sur :8080
 frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (proxy.conf.json)
 .run/       Configurations de lancement IntelliJ (Backend, Frontend, Back + Front)
 ```
@@ -42,8 +42,9 @@ frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (pr
    programme et renvoie une liste de `Mesure` (thème, résumé, citation exacte, chiffrage annoncé
    ou null) via la sortie structurée de Spring AI vers des records Java. En mémoire, pas de BDD.
    But : juger la qualité d'extraction sur 2-3 vrais textes. Fournisseur LLM pas encore choisi
-   (OpenAI / Anthropic / Mistral / Ollama). Clé API via variable d'environnement, jamais commitée.
-   Spring AI 1.x est compatible avec Spring Boot 3.5.
+   (comparaison Anthropic vs OpenAI, voir banc d'essai ci-dessous). Clé API via variable d'environnement, jamais commitée.
+   Spring AI 2.1 (BOM importé dans le pom) ; utiliser la sortie structurée native (.useProviderStructuredOutput()).
+   Banc d'essai prévu : Claude Sonnet 5.5 et GPT-6.2 Sol (haut de gamme), Claude Haiku 5.5 et GPT-6 Luna (économiques).
 2. Vérification automatique des citations contre la source.
 3. PostgreSQL (docker-compose) + entités `Candidat`, `Source` (URL, date, hash), `Mesure`.
 4. Front de comparaison : grille candidats × thèmes, chaque mesure liée à sa citation.

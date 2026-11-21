@@ -6,7 +6,7 @@ Comparaison sourcée des programmes des candidats, assistée par IA.
 
 ```
 comparateur-programmes/
-├── backend/    Spring Boot 3.5 (Java 21) : API REST sur :8080
+├── backend/    Spring Boot 4.2 + Spring AI 2.1 (Java 21) : API REST sur :8080
 └── frontend/   Angular 22 : interface sur :4200, proxy /api → :8080
 ```
 
