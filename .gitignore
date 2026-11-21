@@ -1,0 +1,19 @@
+# Backend
+target/
+*.class
+
+# Frontend
+node_modules/
+dist/
+.angular/
+
+# IDE / OS
+.idea/
+*.iml
+.vscode/*
+!frontend/.vscode/
+.DS_Store
+
+# Secrets (clés API LLM, etc.)
+.env
+*.local.yml

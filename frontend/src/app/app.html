@@ -1,0 +1,33 @@
+<main>
+  <h1>Comparateur de programmes</h1>
+
+  <section class="statut">
+    @if (erreur(); as e) {
+      <p class="ko">❌ {{ e }}</p>
+    } @else if (ping(); as p) {
+      <p class="ok">✅ {{ p.message }} ({{ p.timestamp | date: 'HH:mm:ss' }})</p>
+    } @else {
+      <p>Connexion au backend…</p>
+    }
+  </section>
+
+  <section>
+    <h2>Candidats</h2>
+    <table>
+      <thead>
+        <tr><th>Nom</th><th>Parti</th><th>Programme</th></tr>
+      </thead>
+      <tbody>
+        @for (c of candidats(); track c.id) {
+          <tr>
+            <td>{{ c.nom }}</td>
+            <td>{{ c.parti }}</td>
+            <td>{{ c.programmePublie ? 'Publié' : 'Pas encore' }}</td>
+          </tr>
+        } @empty {
+          <tr><td colspan="3">Aucun candidat chargé.</td></tr>
+        }
+      </tbody>
+    </table>
+  </section>
+</main>

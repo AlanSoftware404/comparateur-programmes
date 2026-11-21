@@ -1,0 +1,64 @@
+# CLAUDE.md — Comparateur de programmes présidentiels 2027
+
+## Objectif
+Site qui récupère les programmes des candidats à la présidentielle 2027 et les compare
+avec l'IA (budget, mesures sociales, etc.). Projet portfolio d'Alan, orienté AI engineering,
+mené en parallèle d'un autre projet.
+
+## Principes non négociables
+- **Neutralité** : même pipeline, même prompt, même traitement pour tous les candidats.
+  Comparer sur des axes descriptifs (« augmente / réduit X », public concerné), jamais
+  de note ou de jugement de valeur généré par le LLM (« progrès social » est orienté).
+- **Sourçage** : aucune mesure affichée sans citation exacte et lien vers la source.
+- **Anti-hallucination** : chaque citation extraite par le LLM est vérifiée par du code
+  (string matching / similarité) contre le texte source ; sinon rejet ou signalement.
+- **Budgets** : extraire et comparer les chiffrages *annoncés* par les candidats,
+  signaler les absences. Ne jamais produire d'estimation budgétaire par le LLM.
+- Données de test : candidats fictifs (« Candidat A », « Parti fictif 1 »), pas de vrais noms.
+
+## Contexte
+Fin 2026, la plupart des candidats n'ont pas encore publié de programme complet :
+le système doit gérer programmes partiels, déclarations éparses et mises à jour fréquentes.
+
+## Architecture (monorepo)
+```
+backend/    Spring Boot 3.5.7, Java 21, Maven — API REST sur :8080
+frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (proxy.conf.json)
+.run/       Configurations de lancement IntelliJ (Backend, Frontend, Back + Front)
+```
+- Le front appelle des URLs relatives `/api/...` ; pas de CORS en dev grâce au proxy.
+- Livraison prévue : deux images Docker (back : jar ; front : nginx qui fait aussi le proxy /api)
+  + docker-compose à la racine.
+- Les interfaces TypeScript (`frontend/src/app/candidats/candidat.ts`) reflètent les records Java :
+  les garder synchronisées dans le même commit.
+
+## État actuel
+- Endpoints : `GET /api/ping`, `GET /api/candidats`, `GET /api/candidats/{id}`, `/actuator/health`
+- Données en mémoire dans `CandidatService`.
+- Tests : `CandidatControllerTest` (MockMvc), `app.spec.ts` (Vitest + HttpTestingController).
+
+## Plan
+1. **[PROCHAINE ÉTAPE] Spike Spring AI** : `POST /api/extraction` reçoit le texte brut d'un
+   programme et renvoie une liste de `Mesure` (thème, résumé, citation exacte, chiffrage annoncé
+   ou null) via la sortie structurée de Spring AI vers des records Java. En mémoire, pas de BDD.
+   But : juger la qualité d'extraction sur 2-3 vrais textes. Fournisseur LLM pas encore choisi
+   (OpenAI / Anthropic / Mistral / Ollama). Clé API via variable d'environnement, jamais commitée.
+   Spring AI 1.x est compatible avec Spring Boot 3.5.
+2. Vérification automatique des citations contre la source.
+3. PostgreSQL (docker-compose) + entités `Candidat`, `Source` (URL, date, hash), `Mesure`.
+4. Front de comparaison : grille candidats × thèmes, chaque mesure liée à sa citation.
+5. pgvector pour rapprocher les mesures similaires entre candidats + synthèse neutre.
+6. Ingestion automatisée (PDF / pages web, détection de changements par hash).
+
+## Commandes
+```bash
+cd backend && mvn spring-boot:run      # back
+cd backend && mvn test
+cd frontend && npm start               # front
+cd frontend && npx ng test --watch=false
+```
+
+## Conventions
+- Code et noms métier en français (Candidat, Mesure, Source), commentaires en français.
+- Records Java pour les DTO, injection par constructeur.
+- Environnement de dev : Windows, IntelliJ, PowerShell.
