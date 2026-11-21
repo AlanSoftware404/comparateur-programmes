@@ -78,7 +78,7 @@ cd frontend && npx ng test --watch=false
 ## Journal d'étude (obligatoire)
 - `docs/journal-etude.md` retrace les décisions, expériences et découvertes du projet, pour rédiger
   des posts LinkedIn à la fin. À chaque décision, expérience ou découverte qui compte, ajouter une entrée
-  en suivant les règles en tête du fichier (contexte, ce qu'on a fait, chiffres, leçon). Pas de détail inutile.
+  en suivant les règles en tête du fichier : le raisonnement (options, critère, compromis, leçon), les évolutions du prompt et leur raison. Pas de détail inutile ni de chiffres sur les textes fictifs.
 
 ## Conventions
 - Architecture : suivre le skill `architecture-spring-angular` (couches, SOLID pragmatique, checklist avant commit).
