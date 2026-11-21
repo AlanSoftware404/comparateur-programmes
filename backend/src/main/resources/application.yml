@@ -1,6 +1,18 @@
 spring:
   application:
     name: comparateur-backend
+  ai:
+    # Clés lues dans les variables d'environnement, jamais dans le code.
+    # Valeur par défaut factice pour que l'appli démarre sans clé (les appels échoueront alors).
+    anthropic:
+      api-key: ${ANTHROPIC_API_KEY:cle-absente}
+    openai:
+      api-key: ${OPENAI_API_KEY:cle-absente}
+    chat:
+      client:
+        enabled: false   # deux fournisseurs : les ChatClient sont créés à la main (SpringAiClientLlm)
+    retry:
+      max-attempts: 2    # une seule relance : chaque tentative coûte
 
 server:
   port: 8080
@@ -10,3 +22,38 @@ management:
     web:
       exposure:
         include: health
+
+comparateur:
+  llm:
+    max-tokens-sortie: 32000
+    openai-reasoning-effort: low
+    # Prix en $ par million de tokens (vérifiés le 21/11/2026, à mettre à jour si les tarifs changent).
+    modeles:
+      sonnet:
+        fournisseur: ANTHROPIC
+        modele: claude-sonnet-5-5
+        prix-entree: 2.00
+        prix-sortie: 10.00
+      haiku:
+        fournisseur: ANTHROPIC
+        modele: claude-haiku-5-5
+        prix-entree: 0.10
+        prix-sortie: 0.50
+        seuil-long-contexte: 100000
+        prix-entree-long: 0.50
+        prix-sortie-long: 2.50
+      gpt-sol:
+        fournisseur: OPENAI
+        modele: gpt-6.2-sol
+        prix-entree: 2.00
+        prix-sortie: 10.00
+      gpt-luna:
+        fournisseur: OPENAI
+        modele: gpt-6-luna
+        prix-entree: 0.10
+        prix-sortie: 0.50
+  banc-essai:
+    # Dossier des textes de programmes (.txt), relatif au dossier backend/
+    dossier-programmes: ../donnees/programmes
+    dossier-rapports: ../donnees/rapports
+    repetitions-max: 3

@@ -17,3 +17,8 @@ dist/
 # Secrets (clés API LLM, etc.)
 .env
 *.local.yml
+
+# Banc d'essai : rapports générés et textes de programmes réels (non versionnés)
+donnees/rapports/
+donnees/programmes/*
+!donnees/programmes/exemple-candidat-fictif.txt

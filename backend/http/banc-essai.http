@@ -1,0 +1,43 @@
+### Requêtes à lancer depuis IntelliJ (bouton ▶ à gauche de chaque requête), backend démarré.
+
+### 1. Modèles configurés
+GET http://localhost:8080/api/extraction/modeles
+
+### 2. Textes disponibles dans donnees/programmes/
+GET http://localhost:8080/api/banc-essai/fichiers
+
+### 3. TOUJOURS EN PREMIER : estimation du coût maximum, sans appeler aucun LLM
+POST http://localhost:8080/api/banc-essai
+Content-Type: application/json
+
+{
+  "repetitions": 3,
+  "simulation": true
+}
+
+### 4. Premier essai réel, pas cher : un seul modèle économique sur le texte fictif
+POST http://localhost:8080/api/banc-essai
+Content-Type: application/json
+
+{
+  "fichiers": ["exemple-candidat-fictif.txt"],
+  "modeles": ["haiku"],
+  "repetitions": 1
+}
+
+### 5. Banc d'essai complet : tous les fichiers, les 4 modèles, 3 répétitions
+POST http://localhost:8080/api/banc-essai
+Content-Type: application/json
+
+{
+  "repetitions": 3
+}
+
+### 6. Extraction ponctuelle sur un texte collé
+POST http://localhost:8080/api/extraction
+Content-Type: application/json
+
+{
+  "modele": "haiku",
+  "texte": "Nous créerons 500 maisons de santé pluriprofessionnelles dans les territoires sous-dotés d'ici 2030."
+}

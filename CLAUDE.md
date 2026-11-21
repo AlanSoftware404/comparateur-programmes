@@ -33,12 +33,21 @@ frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (pr
   les garder synchronisées dans le même commit.
 
 ## État actuel
-- Endpoints : `GET /api/ping`, `GET /api/candidats`, `GET /api/candidats/{id}`, `/actuator/health`
-- Données en mémoire dans `CandidatService`.
-- Tests : `CandidatControllerTest` (MockMvc), `app.spec.ts` (Vitest + HttpTestingController).
+- Endpoints : `GET /api/ping`, `GET /api/candidats[/{id}]`, `/actuator/health`
+- Étape 1 codée (branche `etape-1-extraction`) :
+  - `POST /api/extraction` {texte, modele} → mesures + `citationVerifiee` + métriques (tokens, coût $, durée)
+  - `GET /api/extraction/modeles`, `GET /api/banc-essai/fichiers`
+  - `POST /api/banc-essai` {fichiers?, modeles?, repetitions?, simulation?} → rapport Markdown + JSON
+    dans `donnees/rapports/` (non versionné). Toujours lancer d'abord avec `"simulation": true`.
+  - Requêtes prêtes : `backend/http/banc-essai.http`
+- Packages : `extraction` (prompt, records, `VerificateurCitations`), `llm` (`ClientLlm` abstrait,
+  `SpringAiClientLlm`, `CalculateurCout`, prix dans application.yml), `bancessai`.
+- Textes réels de programmes : à déposer dans `donnees/programmes/*.txt` (non versionnés, sauf l'exemple fictif).
+- Clés API : variables d'environnement `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`.
+- Tests : 17 (vérificateur, coût, service avec LLM simulé, banc d'essai, démarrage du contexte, contrôleur candidats).
 
 ## Plan
-1. **[PROCHAINE ÉTAPE] Spike Spring AI** : `POST /api/extraction` reçoit le texte brut d'un
+1. **[CODÉE, banc d'essai à lancer] Spike Spring AI** : `POST /api/extraction` reçoit le texte brut d'un
    programme et renvoie une liste de `Mesure` (thème, résumé, citation exacte, chiffrage annoncé
    ou null) via la sortie structurée de Spring AI vers des records Java. En mémoire, pas de BDD.
    But : juger la qualité d'extraction sur 2-3 vrais textes. Fournisseur LLM pas encore choisi
