@@ -3,13 +3,22 @@ package fr.comparateur.extraction.service;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import java.util.List;
+
 import org.junit.jupiter.api.Test;
 
+import fr.comparateur.extraction.domaine.ExtractionLlm;
+import fr.comparateur.extraction.domaine.Mesure;
 import fr.comparateur.extraction.domaine.MesureVerifiee;
 import fr.comparateur.extraction.domaine.Metriques;
 import fr.comparateur.extraction.domaine.ResultatExtraction;
+import fr.comparateur.extraction.domaine.StatutChiffrage;
 import fr.comparateur.extraction.domaine.TexteInvalideException;
+import fr.comparateur.extraction.domaine.Theme;
+import fr.comparateur.llm.client.ClientLlm;
 import fr.comparateur.llm.domaine.ModeleInconnuException;
+import fr.comparateur.llm.domaine.ModeleLlm;
+import fr.comparateur.llm.domaine.ReponseLlm;
 import fr.comparateur.llm.service.CalculateurCout;
 import fr.comparateur.support.DonneesDeTest;
 
@@ -41,5 +50,38 @@ class ExtractionServiceTest {
     @Test
     void refuseUnTexteVide() {
         assertThatThrownBy(() -> service.extraire("  ", "test")).isInstanceOf(TexteInvalideException.class);
+    }
+
+    @Test
+    void signaleUnChiffrageAttribueALaMauvaiseMesure() {
+        String texte = """
+                Nous augmenterons le salaire minimum de 5 % dès la première année du mandat.
+                Les heures supplémentaires seront exonérées d'impôt sur le revenu jusqu'à 5 000 euros par an, \
+                pour un coût estimé à 1,2 milliard d'euros.""";
+        String chiffrage = "pour un coût estimé à 1,2 milliard d'euros";
+        ClientLlm llm = reponseFixe(new ExtractionLlm(List.of(
+                new Mesure(Theme.EMPLOI_TRAVAIL, "Hausse du salaire minimum de 5 %.",
+                        "Nous augmenterons le salaire minimum de 5 % dès la première année du mandat.", chiffrage),
+                new Mesure(Theme.ECONOMIE_FISCALITE, "Exonération des heures supplémentaires.",
+                        "Les heures supplémentaires seront exonérées d'impôt sur le revenu jusqu'à 5 000 euros par an, "
+                                + "pour un coût estimé à 1,2 milliard d'euros.", chiffrage))));
+        var extraction = new ExtractionService(llm, DonneesDeTest.catalogue(), new VerificateurCitations(), new CalculateurCout());
+
+        ResultatExtraction resultat = extraction.extraire(texte, "test");
+
+        assertThat(resultat.mesures()).extracting(MesureVerifiee::statutChiffrage)
+                .containsExactly(StatutChiffrage.NON_VERIFIE, StatutChiffrage.VERIFIE);
+        assertThat(resultat.metriques().nbChiffrages()).isEqualTo(2);
+        assertThat(resultat.metriques().nbChiffragesVerifies()).isEqualTo(1);
+    }
+
+    private static ClientLlm reponseFixe(ExtractionLlm extraction) {
+        return new ClientLlm() {
+            @Override
+            @SuppressWarnings("unchecked")
+            public <T> ReponseLlm<T> appeler(ModeleLlm modele, String instructions, String texte, Class<T> type) {
+                return new ReponseLlm<>((T) extraction, 100, 100);
+            }
+        };
     }
 }

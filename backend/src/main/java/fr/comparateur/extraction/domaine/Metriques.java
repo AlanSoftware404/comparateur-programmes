@@ -8,6 +8,8 @@ public record Metriques(
         int nbMesures,
         int nbCitationsVerifiees,
         double tauxVerification,
+        int nbChiffrages,
+        int nbChiffragesVerifies,
         long tokensEntree,
         long tokensSortie,
         BigDecimal coutUsd,
@@ -17,6 +19,10 @@ public record Metriques(
                                      BigDecimal coutUsd, long dureeMs) {
         int verifiees = (int) mesures.stream().filter(MesureVerifiee::citationVerifiee).count();
         double taux = mesures.isEmpty() ? 0 : (double) verifiees / mesures.size();
-        return new Metriques(mesures.size(), verifiees, taux, tokensEntree, tokensSortie, coutUsd, dureeMs);
+        int chiffrages = (int) mesures.stream().filter(m -> m.statutChiffrage() != StatutChiffrage.AUCUN).count();
+        int chiffragesVerifies = (int) mesures.stream()
+                .filter(m -> m.statutChiffrage() == StatutChiffrage.VERIFIE).count();
+        return new Metriques(mesures.size(), verifiees, taux, chiffrages, chiffragesVerifies,
+                tokensEntree, tokensSortie, coutUsd, dureeMs);
     }
 }

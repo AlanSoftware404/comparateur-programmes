@@ -21,6 +21,9 @@ final class InstructionsExtraction {
             - theme : le thème le plus adapté parmi la liste imposée.
             - chiffrageAnnonce : le coût, le montant ou le financement que le texte annonce pour cette mesure,
               recopié tel quel. Mets null si le texte n'en donne pas. N'estime jamais un montant toi-même.
+              Un montant ne s'applique qu'à la mesure à laquelle le texte le rattache explicitement : ne le
+              reporte jamais sur une mesure voisine. Quand tu renseignes un chiffrage, la citation doit
+              inclure le passage du texte qui le contient.
             - N'invente rien. Ignore les constats, les slogans et les critiques des adversaires :
               seules les propositions comptent.
             """;

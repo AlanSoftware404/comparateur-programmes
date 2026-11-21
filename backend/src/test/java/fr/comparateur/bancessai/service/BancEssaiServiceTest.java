@@ -59,9 +59,10 @@ class BancEssaiServiceTest {
             assertThat(s.nbMesuresMoyen()).isEqualTo(2.0);
             assertThat(s.ecartTypeNbMesures()).isZero();
             assertThat(s.nbErreurs()).isZero();
+            assertThat(s.tauxChiffragesVerifies()).isNull(); // le LLM simulé ne renvoie aucun chiffrage
         });
         Path dossierRapport = Path.of(rapport.dossierRapport());
-        assertThat(dossierRapport.resolve("rapport.md")).content().contains("| test | 50,0 % |");
+        assertThat(dossierRapport.resolve("rapport.md")).content().contains("| test | 50,0 % | aucun |");
         assertThat(dossierRapport.resolve("candidat-x_test_1.json")).exists();
     }
 

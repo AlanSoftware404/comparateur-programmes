@@ -19,7 +19,7 @@ import fr.comparateur.llm.service.CatalogueModeles;
 
 /**
  * Extrait les mesures d'un texte de programme avec un modèle donné,
- * vérifie chaque citation contre la source et calcule les métriques.
+ * vérifie chaque citation et chaque chiffrage contre la source et calcule les métriques.
  *
  * Même prompt pour tous les candidats et tous les modèles : c'est une condition de la neutralité.
  */
@@ -56,12 +56,18 @@ public class ExtractionService {
         long dureeMs = (System.nanoTime() - debut) / 1_000_000;
 
         List<MesureVerifiee> mesures = mesuresBrutes(reponse).stream()
-                .map(m -> MesureVerifiee.de(m, verificateur.estPresente(m.citation(), texte)))
+                .map(m -> verifier(m, texte))
                 .toList();
         BigDecimal cout = calculateurCout.coutUsd(modele, reponse.tokensEntree(), reponse.tokensSortie());
         Metriques metriques = Metriques.calculer(mesures, reponse.tokensEntree(), reponse.tokensSortie(), cout, dureeMs);
 
         return new ResultatExtraction(cleModele, mesures, metriques);
+    }
+
+    private MesureVerifiee verifier(Mesure mesure, String texte) {
+        boolean citationVerifiee = verificateur.estPresente(mesure.citation(), texte);
+        return MesureVerifiee.de(mesure, citationVerifiee,
+                verificateur.statutChiffrage(mesure.chiffrageAnnonce(), mesure.citation(), citationVerifiee));
     }
 
     private static void valider(String texte) {

@@ -35,7 +35,9 @@ frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (pr
 ## État actuel
 - Endpoints : `GET /api/ping`, `GET /api/candidats[/{id}]`, `/actuator/health`
 - Étape 1 codée (branche `etape-1-extraction`) :
-  - `POST /api/extraction` {texte, modele} → mesures + `citationVerifiee` + métriques (tokens, coût $, durée)
+  - `POST /api/extraction` {texte, modele} → mesures + `citationVerifiee` + `statutChiffrage`
+    (AUCUN / VERIFIE / NON_VERIFIE : un chiffrage n'est vérifié que s'il figure dans la citation vérifiée
+    de sa propre mesure) + métriques (tokens, coût $, durée)
   - `GET /api/extraction/modeles`, `GET /api/banc-essai/fichiers`
   - `POST /api/banc-essai` {fichiers?, modeles?, repetitions?, simulation?} → rapport Markdown + JSON
     dans `donnees/rapports/` (non versionné). Toujours lancer d'abord avec `"simulation": true`.
@@ -47,7 +49,7 @@ frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (pr
 - Frontend : `core/` (ping, statut du backend), `features/candidats/{data,pages,components}`.
 - Textes réels de programmes : à déposer dans `donnees/programmes/*.txt` (non versionnés, sauf l'exemple fictif).
 - Clés API : variables d'environnement `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`.
-- Tests : 20 backend (doublures partagées dans `support/DonneesDeTest`), 3 frontend.
+- Tests : 24 backend (doublures partagées dans `support/DonneesDeTest`), 3 frontend.
 
 ## Plan
 1. **[CODÉE, banc d'essai à lancer] Spike Spring AI** : `POST /api/extraction` reçoit le texte brut d'un
@@ -57,7 +59,9 @@ frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (pr
    (comparaison Anthropic vs OpenAI, voir banc d'essai ci-dessous). Clé API via variable d'environnement, jamais commitée.
    Spring AI 2.1 (BOM importé dans le pom) ; utiliser la sortie structurée native (.useProviderStructuredOutput()).
    Banc d'essai prévu : Claude Sonnet 5.5 et GPT-6.2 Sol (haut de gamme), Claude Haiku 5.5 et GPT-6 Luna (économiques).
-2. Vérification automatique des citations contre la source.
+2. Vérification automatique des citations et des chiffrages contre la source (faite).
+   Premier essai réel : Haiku sur le texte fictif, 9/9 citations vérifiées, mais un coût attribué à la mauvaise
+   mesure, d'où la vérification des chiffrages.
 3. PostgreSQL (docker-compose) + entités `Candidat`, `Source` (URL, date, hash), `Mesure`.
 4. Front de comparaison : grille candidats × thèmes, chaque mesure liée à sa citation.
 5. pgvector pour rapprocher les mesures similaires entre candidats + synthèse neutre.
