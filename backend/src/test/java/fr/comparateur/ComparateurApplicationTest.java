@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 
-import fr.comparateur.extraction.ExtractionService;
+import fr.comparateur.extraction.service.ExtractionService;
 
 /** Vérifie que le contexte complet démarre (deux fournisseurs LLM, config des modèles) sans clé API réelle. */
 @SpringBootTest(properties = {

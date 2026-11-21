@@ -1,30 +1,13 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
-import { DatePipe } from '@angular/common';
+import { Component } from '@angular/core';
 
-import { ApiService } from './candidats/api.service';
-import { Candidat, Ping } from './candidats/candidat';
+import { StatutBackend } from './core/statut-backend/statut-backend';
+import { CandidatsPage } from './features/candidats/pages/candidats-page';
 
+/** Coquille de l'application : mise en page générale, sans logique ni appel HTTP. */
 @Component({
   selector: 'app-root',
-  imports: [DatePipe],
+  imports: [StatutBackend, CandidatsPage],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App implements OnInit {
-  private readonly api = inject(ApiService);
-
-  protected readonly ping = signal<Ping | null>(null);
-  protected readonly candidats = signal<Candidat[]>([]);
-  protected readonly erreur = signal<string | null>(null);
-
-  ngOnInit(): void {
-    this.api.ping().subscribe({
-      next: (p) => this.ping.set(p),
-      error: () => this.erreur.set('Backend injoignable : vérifie qu’il tourne sur le port 8080.'),
-    });
-    this.api.candidats().subscribe({
-      next: (c) => this.candidats.set(c),
-      error: () => this.erreur.set('Backend injoignable : vérifie qu’il tourne sur le port 8080.'),
-    });
-  }
-}
+export class App {}

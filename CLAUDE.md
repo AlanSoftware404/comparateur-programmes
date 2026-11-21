@@ -40,11 +40,14 @@ frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (pr
   - `POST /api/banc-essai` {fichiers?, modeles?, repetitions?, simulation?} → rapport Markdown + JSON
     dans `donnees/rapports/` (non versionné). Toujours lancer d'abord avec `"simulation": true`.
   - Requêtes prêtes : `backend/http/banc-essai.http`
-- Packages : `extraction` (prompt, records, `VerificateurCitations`), `llm` (`ClientLlm` abstrait,
-  `SpringAiClientLlm`, `CalculateurCout`, prix dans application.yml), `bancessai`.
+- Packages backend : par fonctionnalité (`candidat`, `extraction`, `llm`, `bancessai`, `commun`), puis par couche
+  (`api`, `service`, `domaine`, `client`, `config`). Exceptions métier héritant de `RequeteInvalideException`,
+  traduites en 400 par l'unique `commun.erreur.GestionnaireErreurs`. Modèles LLM via `llm.service.CatalogueModeles`,
+  prompt dans `extraction.service.InstructionsExtraction`, fichiers du banc via `bancessai.client.StockageBancEssai`.
+- Frontend : `core/` (ping, statut du backend), `features/candidats/{data,pages,components}`.
 - Textes réels de programmes : à déposer dans `donnees/programmes/*.txt` (non versionnés, sauf l'exemple fictif).
 - Clés API : variables d'environnement `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`.
-- Tests : 17 (vérificateur, coût, service avec LLM simulé, banc d'essai, démarrage du contexte, contrôleur candidats).
+- Tests : 20 backend (doublures partagées dans `support/DonneesDeTest`), 3 frontend.
 
 ## Plan
 1. **[CODÉE, banc d'essai à lancer] Spike Spring AI** : `POST /api/extraction` reçoit le texte brut d'un
@@ -69,6 +72,7 @@ cd frontend && npx ng test --watch=false
 ```
 
 ## Conventions
+- Architecture : suivre le skill `architecture-spring-angular` (couches, SOLID pragmatique, checklist avant commit).
 - Code et noms métier en français (Candidat, Mesure, Source), commentaires en français.
 - Records Java pour les DTO, injection par constructeur.
 - Environnement de dev : Windows, IntelliJ, PowerShell.
