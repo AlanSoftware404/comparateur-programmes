@@ -120,7 +120,8 @@ Critères écartés volontairement : la « qualité d'analyse » ou la capacité
   Trois options, de la plus sûre à la plus ambitieuse : (1) afficher le visuel original à côté des mesures, sans IA ;
   (2) faire lire le graphique par un modèle, et vérifier que chaque nombre existe dans la couche texte de la page,
   avec un niveau de confiance distinct ; (3) faire décrire les schémas comme explication, jamais comme mesure.
-  Décision : texte d'abord ; l'option 2 pourrait devenir une seconde étude du banc d'essai.
+  Décision : mesurer d'abord la qualité sur le texte, cœur du site ; puis option 1 (afficher les visuels originaux
+  à côté des mesures, sans interprétation par l'IA). L'option 2 reste une éventuelle seconde étude du banc d'essai.
 - **Préparer les sources fait partie de la qualité.** La conversion PDF → texte conditionne la vérification :
   mots coupés en fin de ligne, appels de note collés aux nombres, en-têtes au milieu des phrases font rejeter des
   citations correctes. Le nettoyage a même failli supprimer un encadré de chiffrages : toute règle automatique

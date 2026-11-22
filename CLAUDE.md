@@ -65,7 +65,9 @@ frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (pr
 3. PostgreSQL (docker-compose) + entités `Candidat`, `Source` (URL, date, hash), `Mesure`.
 4. Front de comparaison : grille candidats × thèmes, chaque mesure liée à sa citation.
 5. pgvector pour rapprocher les mesures similaires entre candidats + synthèse neutre.
-6. Ingestion automatisée (PDF / pages web, détection de changements par hash).
+6. Afficher à côté des mesures les graphiques et schémas originaux des programmes (capture de page + lien),
+   sans interprétation par l'IA. Lecture des graphiques par un modèle : éventuelle seconde étude, plus tard.
+7. Ingestion automatisée (PDF / pages web, détection de changements par hash).
 
 ## Commandes
 ```bash
