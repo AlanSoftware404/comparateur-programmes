@@ -72,7 +72,10 @@ Critères écartés volontairement : la « qualité d'analyse » ou la capacité
 - **v4** — *Erreur observée* : deux modèles ont fusionné plusieurs montants en une phrase de synthèse
   (« 5 milliards (…), 2,5 milliards (…) et 1 milliard (…) »), rejetée car plus recopiée mot pour mot.
   *Changement* : un chiffrage est un seul passage continu recopié tel quel, même s'il contient plusieurs
-  montants ; ni regroupement, ni résumé, ni étiquettes ajoutées. *Effet* : à mesurer.
+  montants ; ni regroupement, ni résumé, ni étiquettes ajoutées.
+  *Effet* : 100 % des chiffrages vérifiés pour les deux modèles retenus, plus aucun montant fusionné ; pas de
+  régression de couverture pour le modèle de production (au niveau de ses meilleurs essais), le modèle économique
+  reste dans sa marge habituelle. Un seul essai : à surveiller lors des prochains bancs.
 
 ## Garde-fous côté code (ce que le prompt ne garantit pas)
 
