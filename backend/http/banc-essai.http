@@ -33,11 +33,10 @@ Content-Type: application/json
   "repetitions": 3
 }
 
-### 6. Extraction ponctuelle sur un texte collé
+### 6. Extraction ponctuelle sur un texte collé (sans "modele" : modèle par défaut, gpt-luna en dev, gpt-sol en prod)
 POST http://localhost:8080/api/extraction
 Content-Type: application/json
 
 {
-  "modele": "haiku",
   "texte": "Nous créerons 500 maisons de santé pluriprofessionnelles dans les territoires sous-dotés d'ici 2030."
 }

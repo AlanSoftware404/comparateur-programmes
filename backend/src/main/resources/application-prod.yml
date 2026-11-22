@@ -1,0 +1,6 @@
+# Profil de production : extraction finale des programmes.
+# Lancer avec --spring.profiles.active=prod (ou SPRING_PROFILES_ACTIVE=prod).
+comparateur:
+  llm:
+    # Meilleure couverture et très stable sur le banc d'essai (~8 centimes par document) : docs/journal-etude.md
+    modele-par-defaut: gpt-sol

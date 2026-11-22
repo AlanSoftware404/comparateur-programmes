@@ -25,7 +25,7 @@ public final class DonneesDeTest {
     /** Un seul modèle "test" à 2 $ / 10 $ par million de tokens. */
     public static final LlmProperties PROPS = new LlmProperties(32000, "low", Map.of("test",
             new ModeleLlm(ModeleLlm.Fournisseur.ANTHROPIC, "modele-test",
-                    new BigDecimal("2.00"), new BigDecimal("10.00"), null, null, null)));
+                    new BigDecimal("2.00"), new BigDecimal("10.00"), null, null, null)), "test");
 
     public static CatalogueModeles catalogue() {
         return new CatalogueModeles(PROPS);

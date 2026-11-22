@@ -69,6 +69,11 @@ Critères écartés volontairement : la « qualité d'analyse » ou la capacité
   *Leçon* : des contre-exemples concrets dans le prompt (« une hausse de 5 % n'est pas un chiffrage ») corrigent
   mieux qu'une définition abstraite.
 
+- **v4** — *Erreur observée* : deux modèles ont fusionné plusieurs montants en une phrase de synthèse
+  (« 5 milliards (…), 2,5 milliards (…) et 1 milliard (…) »), rejetée car plus recopiée mot pour mot.
+  *Changement* : un chiffrage est un seul passage continu recopié tel quel, même s'il contient plusieurs
+  montants ; ni regroupement, ni résumé, ni étiquettes ajoutées. *Effet* : à mesurer.
+
 ## Garde-fous côté code (ce que le prompt ne garantit pas)
 
 - **Vérification des citations** : chaque citation est recherchée dans le texte source, sans IA. Seules les différences typographiques sont tolérées.
@@ -98,6 +103,10 @@ Critères écartés volontairement : la « qualité d'analyse » ou la capacité
 - **Sécuriser l'IA avant tout le reste.** Le vrai risque du projet est la fiabilité de l'extraction : banc d'essai d'abord, base de données et interface ensuite.
 - **Même prompt pour tous les modèles et tous les candidats.** C'est une condition de l'équité.
 - **Petit budget, gros garde-fous.** Voir « Réflexion sur les coûts ».
+- **Choix des modèles validé (22/11/2026).** GPT Sol pour l'extraction finale (meilleure couverture, très stable,
+  environ 8 centimes par document), GPT Luna pendant le développement (bon marché et rapide). Le choix est inscrit
+  dans la configuration (modèle par défaut selon l'environnement), pas seulement dans ce journal : changer de modèle
+  devient un acte explicite et tracé. À réexaminer si d'autres documents ou candidats contredisent le banc d'essai.
 
 ## Enseignements des essais
 

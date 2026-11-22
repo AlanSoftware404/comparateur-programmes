@@ -16,6 +16,22 @@ public class CatalogueModeles {
 
     public CatalogueModeles(LlmProperties props) {
         this.props = props;
+        if (props.modeleParDefaut() != null && !props.modeles().containsKey(props.modeleParDefaut())) {
+            // échoue au démarrage plutôt qu'au premier appel
+            throw new IllegalStateException("comparateur.llm.modele-par-defaut inconnu : " + props.modeleParDefaut()
+                    + ". Disponibles : " + props.modeles().keySet());
+        }
+    }
+
+    /** La clé demandée, ou celle du modèle par défaut si aucune n'est précisée. */
+    public String resoudre(String cle) {
+        if (cle != null && !cle.isBlank()) {
+            return cle;
+        }
+        if (props.modeleParDefaut() == null) {
+            throw new ModeleInconnuException("(aucun modèle précisé ni configuré par défaut)", cles());
+        }
+        return props.modeleParDefaut();
     }
 
     public List<String> cles() {

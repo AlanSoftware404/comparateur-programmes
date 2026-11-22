@@ -95,6 +95,12 @@ class ExtractionServiceTest {
         assertThat(resultat.metriques().nbChiffrages()).isZero();
     }
 
+    @Test
+    void sansModelePreciseUtiliseLeModeleParDefaut() {
+        assertThat(service.extraire(DonneesDeTest.TEXTE, null).modele()).isEqualTo("test");
+        assertThat(service.extraire(DonneesDeTest.TEXTE, " ").modele()).isEqualTo("test");
+    }
+
     private static ClientLlm reponseFixe(ExtractionLlm extraction) {
         return new ClientLlm() {
             @Override

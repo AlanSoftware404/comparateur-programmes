@@ -20,7 +20,9 @@ final class InstructionsExtraction {
               Aucun jugement de valeur, aucun adjectif évaluatif, pas de reprise des formules de campagne.
             - theme : le thème le plus adapté parmi la liste imposée.
             - chiffrageAnnonce : uniquement le coût budgétaire ou le financement en euros que le texte annonce
-              pour cette mesure, recopié tel quel. Les pourcentages, plafonds, seuils et quantités qui décrivent
+              pour cette mesure, recopié mot pour mot sous la forme d'un seul passage continu du texte.
+              S'il y a plusieurs montants, recopie le passage qui les contient tel qu'il est écrit : ne les
+              rassemble pas, ne les résume pas, n'ajoute ni parenthèses ni étiquettes de ton cru. Les pourcentages, plafonds, seuils et quantités qui décrivent
               la mesure elle-même (une hausse de 5 %, jusqu'à 5 000 euros par personne, 300 000 logements)
               ne sont pas un chiffrage. Mets null si le texte n'annonce aucun coût ni financement.
               N'estime jamais un montant toi-même.

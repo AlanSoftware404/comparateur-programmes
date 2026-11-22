@@ -32,6 +32,9 @@ management:
 
 comparateur:
   llm:
+    # Modèle utilisé quand aucun n'est précisé. Choix validé par le banc d'essai du 22/11/2026 :
+    # gpt-luna pour développer (bon marché, rapide), gpt-sol en production (profil prod).
+    modele-par-defaut: gpt-luna
     max-tokens-sortie: 32000
     openai-reasoning-effort: low
     # Prix en $ par million de tokens (vérifiés le 21/11/2026, à mettre à jour si les tarifs changent).

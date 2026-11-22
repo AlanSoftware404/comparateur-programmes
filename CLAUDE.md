@@ -46,6 +46,9 @@ frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (pr
     mesures de chaque modèle regroupées par passage du programme (citations qui se chevauchent) + couverture
     par modèle (`bancessai.service.ComparaisonService`). Page de test : http://localhost:4200/banc-essai
   - Clients LLM : délai 5 min et 1 relance max (application.yml) ; la cause racine des échecs est dans le rapport.
+- **Modèles retenus (banc d'essai du 22/11/2026)** : `comparateur.llm.modele-par-defaut` = `gpt-luna` en développement,
+  `gpt-sol` avec le profil `prod` (`application-prod.yml`, lancer avec `--spring.profiles.active=prod`).
+  `POST /api/extraction` sans `modele` utilise ce modèle par défaut. Prompt d'extraction : v4.
 - Packages backend : par fonctionnalité (`candidat`, `extraction`, `llm`, `bancessai`, `commun`), puis par couche
   (`api`, `service`, `domaine`, `client`, `config`). Exceptions métier héritant de `RequeteInvalideException`,
   traduites en 400 par l'unique `commun.erreur.GestionnaireErreurs`. Modèles LLM via `llm.service.CatalogueModeles`,
@@ -54,7 +57,7 @@ frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (pr
   `features/banc-essai/` (`data`, `pages`, `components`).
 - Textes réels de programmes : à déposer dans `donnees/programmes/*.txt` (non versionnés, sauf l'exemple fictif).
 - Clés API : variables d'environnement `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`.
-- Tests : 31 backend (doublures partagées dans `support/DonneesDeTest`), 4 frontend.
+- Tests : 34 backend (doublures partagées dans `support/DonneesDeTest`), 4 frontend.
 
 ## Plan
 1. **[CODÉE, banc d'essai à lancer] Spike Spring AI** : `POST /api/extraction` reçoit le texte brut d'un

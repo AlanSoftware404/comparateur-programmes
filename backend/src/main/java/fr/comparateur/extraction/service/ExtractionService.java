@@ -46,8 +46,10 @@ public class ExtractionService {
         return catalogue.cles();
     }
 
+    /** @param cleModele clé du modèle, ou null pour le modèle par défaut de l'environnement */
     public ResultatExtraction extraire(String texte, String cleModele) {
-        ModeleLlm modele = catalogue.trouver(cleModele);
+        String cle = catalogue.resoudre(cleModele);
+        ModeleLlm modele = catalogue.trouver(cle);
         valider(texte);
 
         long debut = System.nanoTime();
@@ -61,7 +63,7 @@ public class ExtractionService {
         BigDecimal cout = calculateurCout.coutUsd(modele, reponse.tokensEntree(), reponse.tokensSortie());
         Metriques metriques = Metriques.calculer(mesures, reponse.tokensEntree(), reponse.tokensSortie(), cout, dureeMs);
 
-        return new ResultatExtraction(cleModele, mesures, metriques);
+        return new ResultatExtraction(cle, mesures, metriques);
     }
 
     private MesureVerifiee verifier(Mesure brute, String texte) {
