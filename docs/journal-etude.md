@@ -101,6 +101,25 @@ Critères écartés volontairement : la « qualité d'analyse » ou la capacité
 - **Un texte de test trop simple ne départage personne.** Sur un programme fictif court, les quatre modèles font un sans-faute : les différences apparaîtront sur de vrais programmes, longs et ambigus.
 - **Les modèles ne se trompent pas tous de la même façon.** L'un mal attribue un montant, un autre confond paramètre et coût, un autre écrit « null » en texte. Chaque erreur a nourri soit le prompt, soit un garde-fou.
 - **On ne compare pas des tokens entre fournisseurs.** Pour un même texte, les compteurs diffèrent du simple au double : seul le coût en euros ou en dollars est comparable.
+- **Premier vrai document : la fidélité n'est plus ce qui départage (22/11/2026).** Sur un document thématique
+  réel (finances publiques, ~34 000 caractères, des dizaines de montants), tous les modèles qui ont abouti ont
+  100 % de citations et de chiffrages vérifiés. Les garde-fous et le prompt font leur travail ; la différence se
+  joue ailleurs.
+- **L'exhaustivité devient le critère clé.** En regroupant les citations de tous les modèles par passage du texte,
+  on obtient 36 propositions distinctes. Le modèle économique d'OpenAI en couvre 35, le haut de gamme d'Anthropic 34,
+  l'économique d'Anthropic 29 (dont l'oubli d'une mesure majeure sur les retraites). **Le plus cher n'est pas le plus
+  complet**, et le moins cher du lot (quelques dixièmes de centime) fait jeu égal avec le plus cher.
+- **Compter les mesures ne suffit pas.** Un modèle découpe plus finement qu'un autre (47 mesures pour 34 passages
+  contre 45 pour 35) : le nombre brut de mesures mesure la granularité, pas l'exhaustivité. Il faut mesurer la
+  couverture des passages.
+- **Aucun modèle ne voit tout.** Chacun manque au moins un passage trouvé par les autres. Piste : combiner plusieurs
+  extractions (union vérifiée) plutôt que choisir un seul modèle.
+- **Limite de la mesure.** La référence est l'union de ce que les modèles ont trouvé : une proposition manquée par
+  tous reste invisible. Il faudra une **référence annotée à la main** sur au moins un document pour mesurer
+  l'exhaustivité réelle.
+- **La fiabilité technique est aussi un critère.** Le modèle haut de gamme d'OpenAI a échoué sur le vrai document
+  (requête interrompue après plusieurs minutes), alors qu'il passait sur le texte court. Un modèle qui ne répond pas
+  sur un long texte ne vaut rien, même s'il est bon.
 - **Vérifier qu'on mesure la bonne version.** Un essai a tourné sur l'ancien code sans qu'on s'en rende compte
   (la compilation n'avait pas pris les derniers fichiers). C'est le nombre de tokens d'entrée, plus élevé avec le
   nouveau prompt, qui a servi d'empreinte. Un comparatif doit toujours pouvoir prouver quelle version il évalue.
