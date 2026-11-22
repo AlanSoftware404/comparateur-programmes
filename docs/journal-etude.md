@@ -114,3 +114,14 @@ Critères écartés volontairement : la « qualité d'analyse » ou la capacité
 - Quelle stabilité d'une répétition à l'autre, et à partir de quel écart devient-elle un problème d'équité ?
 - Comment découper un programme trop long sans perdre la fiabilité des citations ?
 - Faut-il faire relire les extractions par un second modèle, ou garder une vérification purement déterministe ?
+- **Graphiques et schémas (piste du 22/11/2026).** Ils portent beaucoup d'information, et les modèles savent lire
+  des images. Mais un graphique ne se « cite » pas : la vérification mot pour mot ne s'applique plus.
+  Dans les documents réels, les graphiques servent surtout le constat, les chiffrages sont dans le texte et les encadrés.
+  Trois options, de la plus sûre à la plus ambitieuse : (1) afficher le visuel original à côté des mesures, sans IA ;
+  (2) faire lire le graphique par un modèle, et vérifier que chaque nombre existe dans la couche texte de la page,
+  avec un niveau de confiance distinct ; (3) faire décrire les schémas comme explication, jamais comme mesure.
+  Décision : texte d'abord ; l'option 2 pourrait devenir une seconde étude du banc d'essai.
+- **Préparer les sources fait partie de la qualité.** La conversion PDF → texte conditionne la vérification :
+  mots coupés en fin de ligne, appels de note collés aux nombres, en-têtes au milieu des phrases font rejeter des
+  citations correctes. Le nettoyage a même failli supprimer un encadré de chiffrages : toute règle automatique
+  se contrôle sur ce qu'elle retire.
