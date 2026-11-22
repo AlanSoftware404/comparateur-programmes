@@ -112,12 +112,29 @@ public class BancEssaiService {
         log.info("Banc d'essai : {} / {} / répétition {}", fichier, modele, repetition);
         try {
             ResultatExtraction resultat = extraction.extraire(texte, modele);
-            dossier.ecrireJson(fichier.replace(".txt", "") + "_" + modele + "_" + repetition + ".json", resultat);
+            dossier.ecrireJson(StockageBancEssai.nomExtraction(fichier, modele, repetition), resultat);
             return Essai.reussi(fichier, modele, repetition, resultat.metriques());
         } catch (RuntimeException e) {
-            log.warn("Échec {} / {} / {} : {}", fichier, modele, repetition, e.getMessage());
-            return Essai.echoue(fichier, modele, repetition, e.getClass().getSimpleName() + " : " + e.getMessage());
+            String description = decrireErreur(e);
+            log.warn("Échec {} / {} / {} : {}", fichier, modele, repetition, description, e);
+            return Essai.echoue(fichier, modele, repetition, description);
         }
+    }
+
+    /**
+     * Message de l'exception suivi de sa cause racine : les SDK enveloppent souvent la vraie raison
+     * (délai dépassé, connexion coupée) dans un message générique comme « Request failed ».
+     */
+    static String decrireErreur(Throwable e) {
+        Throwable racine = e;
+        while (racine.getCause() != null && racine.getCause() != racine) {
+            racine = racine.getCause();
+        }
+        String description = e.getClass().getSimpleName() + " : " + e.getMessage();
+        if (racine != e) {
+            description += " (cause : " + racine.getClass().getSimpleName() + " : " + racine.getMessage() + ")";
+        }
+        return description;
     }
 
     private List<String> choisirFichiers(List<String> demandes) {

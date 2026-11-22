@@ -74,4 +74,12 @@ class BancEssaiServiceTest {
         assertThatThrownBy(() -> service.estimer(new ParametresBancEssai(null, null, 4)))
                 .isInstanceOf(BancEssaiInvalideException.class);
     }
+
+    @Test
+    void decrireErreurAjouteLaCauseRacine() {
+        var erreur = new RuntimeException("Request failed",
+                new IllegalStateException("enveloppe", new java.net.SocketTimeoutException("timeout")));
+        assertThat(BancEssaiService.decrireErreur(erreur))
+                .isEqualTo("RuntimeException : Request failed (cause : SocketTimeoutException : timeout)");
+    }
 }

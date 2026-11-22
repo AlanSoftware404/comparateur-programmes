@@ -2,10 +2,12 @@ package fr.comparateur.extraction.service;
 
 import java.text.Normalizer;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.regex.Pattern;
 
 import org.springframework.stereotype.Component;
 
+import fr.comparateur.extraction.domaine.Emplacement;
 import fr.comparateur.extraction.domaine.StatutChiffrage;
 
 /**
@@ -23,14 +25,20 @@ public class VerificateurCitations {
     static final int LONGUEUR_MIN = 20;
 
     public boolean estPresente(String citation, String texteSource) {
+        return localiser(citation, texteSource).isPresent();
+    }
+
+    /** Où se trouve la citation dans le texte source normalisé ; vide si elle n'y est pas (ou trop courte). */
+    public Optional<Emplacement> localiser(String citation, String texteSource) {
         if (citation == null || texteSource == null) {
-            return false;
+            return Optional.empty();
         }
         String c = nettoyerBords(normaliser(citation));
         if (c.length() < LONGUEUR_MIN) {
-            return false;
+            return Optional.empty();
         }
-        return normaliser(texteSource).contains(c);
+        int debut = normaliser(texteSource).indexOf(c);
+        return debut < 0 ? Optional.empty() : Optional.of(new Emplacement(debut, debut + c.length()));
     }
 
     /** Un chiffrage doit parler d'argent : euro, €, million, milliard (et leurs abréviations). */

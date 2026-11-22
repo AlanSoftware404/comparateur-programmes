@@ -1,12 +1,12 @@
 import { Component } from '@angular/core';
+import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 
 import { StatutBackend } from './core/statut-backend/statut-backend';
-import { CandidatsPage } from './features/candidats/pages/candidats-page';
 
-/** Coquille de l'application : mise en page générale, sans logique ni appel HTTP. */
+/** Coquille de l'application : en-tête, navigation et zone de contenu, sans logique ni appel HTTP. */
 @Component({
   selector: 'app-root',
-  imports: [StatutBackend, CandidatsPage],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, StatutBackend],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })

@@ -1,5 +1,11 @@
 <main>
-  <h1>Comparateur de programmes</h1>
+  <header>
+    <h1>Comparateur de programmes</h1>
+    <nav>
+      <a routerLink="/" routerLinkActive="actif" [routerLinkActiveOptions]="{ exact: true }">Candidats</a>
+      <a routerLink="/banc-essai" routerLinkActive="actif">Banc d'essai</a>
+    </nav>
+  </header>
   <app-statut-backend />
-  <app-candidats-page />
+  <router-outlet />
 </main>

@@ -42,14 +42,19 @@ frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (pr
   - `POST /api/banc-essai` {fichiers?, modeles?, repetitions?, simulation?} → rapport Markdown + JSON
     dans `donnees/rapports/` (non versionné). Toujours lancer d'abord avec `"simulation": true`.
   - Requêtes prêtes : `backend/http/banc-essai.http`
+  - `GET /api/banc-essai/rapports` et `GET /api/banc-essai/rapports/{dossier}/comparaison?fichier=&repetition=` :
+    mesures de chaque modèle regroupées par passage du programme (citations qui se chevauchent) + couverture
+    par modèle (`bancessai.service.ComparaisonService`). Page de test : http://localhost:4200/banc-essai
+  - Clients LLM : délai 5 min et 1 relance max (application.yml) ; la cause racine des échecs est dans le rapport.
 - Packages backend : par fonctionnalité (`candidat`, `extraction`, `llm`, `bancessai`, `commun`), puis par couche
   (`api`, `service`, `domaine`, `client`, `config`). Exceptions métier héritant de `RequeteInvalideException`,
   traduites en 400 par l'unique `commun.erreur.GestionnaireErreurs`. Modèles LLM via `llm.service.CatalogueModeles`,
   prompt dans `extraction.service.InstructionsExtraction`, fichiers du banc via `bancessai.client.StockageBancEssai`.
-- Frontend : `core/` (ping, statut du backend), `features/candidats/{data,pages,components}`.
+- Frontend : routage (`app.routes.ts`), `core/` (ping, statut du backend), `features/candidats/` et
+  `features/banc-essai/` (`data`, `pages`, `components`).
 - Textes réels de programmes : à déposer dans `donnees/programmes/*.txt` (non versionnés, sauf l'exemple fictif).
 - Clés API : variables d'environnement `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`.
-- Tests : 24 backend (doublures partagées dans `support/DonneesDeTest`), 3 frontend.
+- Tests : 31 backend (doublures partagées dans `support/DonneesDeTest`), 4 frontend.
 
 ## Plan
 1. **[CODÉE, banc d'essai à lancer] Spike Spring AI** : `POST /api/extraction` reçoit le texte brut d'un

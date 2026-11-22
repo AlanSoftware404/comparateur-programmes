@@ -120,6 +120,16 @@ Critères écartés volontairement : la « qualité d'analyse » ou la capacité
 - **La fiabilité technique est aussi un critère.** Le modèle haut de gamme d'OpenAI a échoué sur le vrai document
   (requête interrompue après plusieurs minutes), alors qu'il passait sur le texte court. Un modèle qui ne répond pas
   sur un long texte ne vaut rien, même s'il est bon.
+- **Les modèles ne classent pas les mêmes mesures dans les mêmes thèmes.** Une même proposition (équipements
+  anti-incendie) est rangée en « Écologie » par un modèle et en « Sécurité » par un autre. Comme le site comparera
+  les candidats par thème, la cohérence du classement est un critère à part entière, et la liste des thèmes ou
+  leurs définitions dans le prompt devront être précisées.
+- **Voir pour comprendre.** Les chiffres agrégés (taux de couverture) disent *qui* est meilleur, une vue passage
+  par passage dit *pourquoi* : on y repère en quelques secondes les oublis, les découpages différents et les
+  thèmes incohérents. L'outil d'analyse fait partie de la méthode.
+- **Les relances cachées multiplient les coûts.** Le client OpenAI relançait seul jusqu'à 3 fois une requête en
+  échec, en plus de la relance prévue par le framework : une requête longue qui expire peut être facturée plusieurs
+  fois sans qu'on le voie. Délais et nombre de relances doivent être fixés explicitement, à chaque niveau.
 - **Vérifier qu'on mesure la bonne version.** Un essai a tourné sur l'ancien code sans qu'on s'en rende compte
   (la compilation n'avait pas pris les derniers fichiers). C'est le nombre de tokens d'entrée, plus élevé avec le
   nouveau prompt, qui a servi d'empreinte. Un comparatif doit toujours pouvoir prouver quelle version il évalue.

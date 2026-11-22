@@ -18,6 +18,7 @@ import { CandidatsService } from '../data/candidats.service';
     </section>
   `,
   styles: `
+    section { max-width: 720px; }
     .ko { padding: 0.75rem 1rem; border-radius: 6px; background: #fde8e8; }
   `,
 })

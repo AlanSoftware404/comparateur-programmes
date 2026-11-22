@@ -4,10 +4,17 @@ spring:
   ai:
     # Clés lues dans les variables d'environnement, jamais dans le code.
     # Valeur par défaut factice pour que l'appli démarre sans clé (les appels échoueront alors).
+    # Délai explicite : un modèle à raisonnement peut "réfléchir" plusieurs minutes avant de répondre
+    # sur un long programme. Relances limitées à 1 : les SDK relancent seuls (3 fois par défaut chez OpenAI),
+    # et une requête traitée côté fournisseur puis coupée de notre côté peut être facturée.
     anthropic:
       api-key: ${ANTHROPIC_API_KEY:cle-absente}
+      timeout: 5m
+      max-retries: 1
     openai:
       api-key: ${OPENAI_API_KEY:cle-absente}
+      timeout: 5m
+      max-retries: 1
     chat:
       client:
         enabled: false   # deux fournisseurs : les ChatClient sont créés à la main (SpringAiClientLlm)
