@@ -131,6 +131,25 @@ Critères écartés volontairement : la « qualité d'analyse » ou la capacité
   ce qui a surpris (le projet est développé avec Claude). Mais un passage d'écart sur un seul essai n'est pas
   significatif ; restent à mesurer la stabilité, la neutralité des résumés (conditionnel « serait créé » contre
   affirmation « la mesure crée »), la granularité et la cohérence des thèmes avant de désigner un modèle.
+- **Trois répétitions renversent le classement (22/11/2026).** Avec 3 passages par modèle, la référence passe de
+  36 à 45 propositions distinctes, et le podium change : le haut de gamme d'OpenAI (qui avait échoué au premier
+  essai) couvre en moyenne ~92 % des propositions, l'économique d'OpenAI ~83 %, le haut de gamme d'Anthropic ~79 %,
+  l'économique d'Anthropic ~68 %. **Les conclusions tirées d'un seul essai étaient fausses** : un essai unique
+  donne une référence trop petite et un classement au hasard.
+- **La stabilité devient un critère d'équité.** Deux modèles retrouvent ~95 % des mêmes propositions d'un essai
+  à l'autre ; le moins stable varie de 7 propositions selon le tirage. Pour un comparateur politique, c'est
+  rédhibitoire : un candidat ne doit pas perdre des mesures selon le hasard du modèle.
+- **Combiner des modèles rapporte peu.** Réunir les extractions du meilleur modèle et d'un modèle économique ne
+  gagne que ~2 points de couverture. En revanche, lancer deux fois le petit modèle (moins d'un centime) monte à
+  ~88 % : la répétition d'un modèle bon marché est une alternative sérieuse.
+- **Le garde-fou « somme d'argent » a servi pour de vrai** : un modèle a proposé « 700 000 rénovations par an »
+  comme chiffrage, et la règle l'a rejeté. Elle a aussi produit deux faux rejets : des modèles ont fusionné
+  plusieurs montants en une seule phrase de synthèse, qui n'est plus recopiée mot pour mot. Piste de prompt :
+  un chiffrage est un passage recopié, jamais une synthèse.
+- **Choix provisoire.** Le haut de gamme d'OpenAI pour l'extraction finale (meilleure couverture, très stable,
+  quelques centimes par document), l'économique d'OpenAI pendant le développement. À confirmer sur d'autres
+  documents et d'autres candidats, avec une référence annotée à la main, la neutralité des résumés et la
+  cohérence des thèmes.
 - **Voir pour comprendre.** Les chiffres agrégés (taux de couverture) disent *qui* est meilleur, une vue passage
   par passage dit *pourquoi* : on y repère en quelques secondes les oublis, les découpages différents et les
   thèmes incohérents. L'outil d'analyse fait partie de la méthode.
