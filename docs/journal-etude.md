@@ -29,6 +29,9 @@
 5. **Améliorer un prompt par les erreurs** : chaque version corrige une erreur réellement observée.
 6. **Les pièges d'un comparatif de modèles** : texte trop facile, unités non comparables, biais du testeur.
 7. **Expérimenter avec l'IA sans exploser son budget** : estimer avant de lancer, monter par paliers, plafonner, ne jamais payer deux fois.
+8. **« Je développe avec Claude, et c'est GPT qui mène mon banc d'essai »** : l'outil qu'on utilise au quotidien
+   n'est pas forcément le meilleur pour la tâche du produit. Laisser les mesures trancher, pas les préférences ;
+   et ne pas surinterpréter un écart d'un passage sur un seul essai.
 
 ---
 
@@ -124,6 +127,10 @@ Critères écartés volontairement : la « qualité d'analyse » ou la capacité
   anti-incendie) est rangée en « Écologie » par un modèle et en « Sécurité » par un autre. Comme le site comparera
   les candidats par thème, la cohérence du classement est un critère à part entière, et la liste des thèmes ou
   leurs définitions dans le prompt devront être précisées.
+- **Se méfier de ses propres attentes.** Le modèle économique d'OpenAI devance de peu le haut de gamme d'Anthropic,
+  ce qui a surpris (le projet est développé avec Claude). Mais un passage d'écart sur un seul essai n'est pas
+  significatif ; restent à mesurer la stabilité, la neutralité des résumés (conditionnel « serait créé » contre
+  affirmation « la mesure crée »), la granularité et la cohérence des thèmes avant de désigner un modèle.
 - **Voir pour comprendre.** Les chiffres agrégés (taux de couverture) disent *qui* est meilleur, une vue passage
   par passage dit *pourquoi* : on y repère en quelques secondes les oublis, les découpages différents et les
   thèmes incohérents. L'outil d'analyse fait partie de la méthode.
