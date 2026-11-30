@@ -4,27 +4,35 @@ import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import fr.comparateur.candidat.domaine.Candidat;
+import fr.comparateur.candidat.persistance.CandidatEntite;
+import fr.comparateur.candidat.persistance.CandidatRepository;
+import fr.comparateur.source.persistance.VersionSourceRepository;
 
-/**
- * Source des candidats. Données fictives volontairement neutres,
- * à remplacer par une base (PostgreSQL) alimentée par le pipeline d'ingestion.
- */
+/** Candidats lus en base ; programmePublie = au moins un document récupéré pour ce candidat. */
 @Service
+@Transactional(readOnly = true)
 public class CandidatService {
 
-    private final List<Candidat> candidats = List.of(
-            new Candidat("candidat-a", "Candidat A", "Parti fictif 1", true),
-            new Candidat("candidat-b", "Candidat B", "Parti fictif 2", false),
-            new Candidat("candidat-c", "Candidat C", "Parti fictif 3", true)
-    );
+    private final CandidatRepository candidats;
+    private final VersionSourceRepository versions;
 
-    public List<Candidat> findAll() {
-        return candidats;
+    public CandidatService(CandidatRepository candidats, VersionSourceRepository versions) {
+        this.candidats = candidats;
+        this.versions = versions;
     }
 
-    public Optional<Candidat> findById(String id) {
-        return candidats.stream().filter(c -> c.id().equals(id)).findFirst();
+    public List<Candidat> findAll() {
+        return candidats.findAllByOrderByNomAsc().stream().map(this::versDomaine).toList();
+    }
+
+    public Optional<Candidat> findById(String slug) {
+        return candidats.findBySlug(slug).map(this::versDomaine);
+    }
+
+    private Candidat versDomaine(CandidatEntite e) {
+        return new Candidat(e.getSlug(), e.getNom(), e.getParti(), versions.existsBySourceCandidatId(e.getId()));
     }
 }

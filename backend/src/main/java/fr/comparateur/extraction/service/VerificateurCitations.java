@@ -8,6 +8,7 @@ import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 import fr.comparateur.extraction.domaine.Emplacement;
+import fr.comparateur.extraction.domaine.MesureVerifiee;
 import fr.comparateur.extraction.domaine.StatutChiffrage;
 
 /**
@@ -26,6 +27,13 @@ public class VerificateurCitations {
 
     public boolean estPresente(String citation, String texteSource) {
         return localiser(citation, texteSource).isPresent();
+    }
+
+    /** Refait les deux vérifications d'une mesure contre un texte (ex. à l'import d'une extraction déjà stockée). */
+    public MesureVerifiee reverifier(MesureVerifiee mesure, String texteSource) {
+        boolean citationVerifiee = estPresente(mesure.citation(), texteSource);
+        return new MesureVerifiee(mesure.theme(), mesure.resume(), mesure.citation(), mesure.chiffrageAnnonce(),
+                citationVerifiee, statutChiffrage(mesure.chiffrageAnnonce(), mesure.citation(), citationVerifiee));
     }
 
     /** Où se trouve la citation dans le texte source normalisé ; vide si elle n'y est pas (ou trop courte). */

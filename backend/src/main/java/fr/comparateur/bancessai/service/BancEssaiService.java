@@ -59,6 +59,27 @@ public class BancEssaiService {
         return stockage.listerProgrammes();
     }
 
+    public String lireProgramme(String fichier) {
+        if (!stockage.listerProgrammes().contains(fichier)) {
+            throw new BancEssaiInvalideException("Fichier introuvable dans donnees/programmes : " + fichier);
+        }
+        return stockage.lireProgramme(fichier);
+    }
+
+    /** L'extraction enregistrée d'un essai réussi d'un rapport existant. */
+    public ResultatExtraction lireExtraction(String dossier, String fichier, String modele, int repetition) {
+        RapportBancEssai rapport = stockage.lireRapport(dossier);
+        Essai essai = rapport.essais().stream()
+                .filter(e -> e.fichier().equals(fichier) && e.modele().equals(modele) && e.repetition() == repetition)
+                .findFirst()
+                .orElseThrow(() -> new BancEssaiInvalideException("Aucun essai " + fichier + " / " + modele
+                        + " / répétition " + repetition + " dans " + dossier));
+        if (!essai.estReussi()) {
+            throw new BancEssaiInvalideException("Cet essai a échoué, rien à importer : " + essai.erreur());
+        }
+        return stockage.lireExtraction(dossier, StockageBancEssai.nomExtraction(fichier, modele, repetition));
+    }
+
     public Estimation estimer(ParametresBancEssai parametres) {
         List<String> fichiers = choisirFichiers(parametres.fichiers());
         List<String> modeles = choisirModeles(parametres.modeles());

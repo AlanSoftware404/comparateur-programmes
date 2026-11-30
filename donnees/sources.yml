@@ -1,0 +1,18 @@
+# Registre des sources officielles — seule porte d'entrée d'un document dans le système.
+# Chaque source est validée par un humain : URL officielle (site du candidat ou du parti), titre, format.
+# Aucune mesure ne sera enregistrée pour une source sans URL vérifiable.
+#
+# fichier-local : nom du texte déjà converti dans donnees/programmes/ (en attendant le collecteur automatique).
+# Toute modification de ce fichier demande de redémarrer le backend.
+
+comparateur:
+  registre:
+    candidats:
+      - slug: lfi
+        nom: La France insoumise          # à remplacer par le nom du candidat une fois désigné
+        parti: La France insoumise
+        sources:
+          - titre: "Comment nous allons remettre de l'ordre dans les comptes publics"
+            url: A_COMPLETER              # URL officielle du PDF (celle d'où il a été téléchargé)
+            type: PDF
+            fichier-local: lfi_comptes-publics_2026-10.txt

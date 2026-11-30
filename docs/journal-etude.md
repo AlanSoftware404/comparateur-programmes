@@ -106,6 +106,20 @@ Critères écartés volontairement : la « qualité d'analyse » ou la capacité
 - **Sécuriser l'IA avant tout le reste.** Le vrai risque du projet est la fiabilité de l'extraction : banc d'essai d'abord, base de données et interface ensuite.
 - **Même prompt pour tous les modèles et tous les candidats.** C'est une condition de l'équité.
 - **Petit budget, gros garde-fous.** Voir « Réflexion sur les coûts ».
+- **Trouver les programmes : un registre validé plutôt qu'une IA qui cherche (30/11/2026).** Laisser un modèle
+  chercher « le programme de X » sur internet risque de ramener un faux document, une version périmée ou un résumé
+  partisan, et de trouver plus facilement certains candidats que d'autres (biais de couverture). Décision : un
+  registre de sources officielles validé par un humain ; tout le reste (téléchargement, conversion, détection des
+  changements, extraction) est automatisé. L'IA pourra plus tard *proposer* des sources, jamais les ajouter seule.
+- **Relationnel ou base vectorielle ? Les deux, pour des raisons différentes (30/11/2026).** Le site affiche des
+  faits sourcés et versionnés : il faut des tables, des liens et un historique. Les vecteurs servent à autre chose :
+  rapprocher des mesures qui parlent du même sujet avec d'autres mots, et la recherche en langage naturel (RAG).
+  PostgreSQL + pgvector réunit les deux dans une seule base ; une base vectorielle dédiée n'apporte rien à cette
+  échelle. Pour le RAG, deux garde-fous prévus : indexer des mesures déjà vérifiées plutôt que du texte brut, et
+  chercher les meilleurs résultats *par candidat* pour qu'un programme plus long ne soit pas surreprésenté.
+- **La traçabilité devient structurelle.** Chaque mesure en base est reliée à l'extraction qui l'a produite
+  (modèle, version du prompt, coût) et à la version exacte du texte (empreinte SHA-256). Une source sans URL
+  officielle est refusée : le principe « aucune mesure sans source vérifiable » est appliqué par le code.
 - **Choix des modèles validé (22/11/2026).** GPT Sol pour l'extraction finale (meilleure couverture, très stable,
   environ 8 centimes par document), GPT Luna pendant le développement (bon marché et rapide). Le choix est inscrit
   dans la configuration (modèle par défaut selon l'environnement), pas seulement dans ce journal : changer de modèle

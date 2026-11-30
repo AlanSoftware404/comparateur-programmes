@@ -63,7 +63,7 @@ public class ExtractionService {
         BigDecimal cout = calculateurCout.coutUsd(modele, reponse.tokensEntree(), reponse.tokensSortie());
         Metriques metriques = Metriques.calculer(mesures, reponse.tokensEntree(), reponse.tokensSortie(), cout, dureeMs);
 
-        return new ResultatExtraction(cle, mesures, metriques);
+        return new ResultatExtraction(cle, InstructionsExtraction.VERSION, mesures, metriques);
     }
 
     private MesureVerifiee verifier(Mesure brute, String texte) {

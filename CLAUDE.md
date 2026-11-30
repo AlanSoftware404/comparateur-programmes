@@ -22,7 +22,9 @@ le système doit gérer programmes partiels, déclarations éparses et mises à 
 
 ## Architecture (monorepo)
 ```
-backend/    Spring Boot 4.2, Spring AI 2.1 (BOM), Java 21, Maven — API REST sur :8080
+backend/    Spring Boot 4.2, Spring AI 2.1 (BOM), JPA + Flyway, Java 21, Maven — API REST sur :8080
+donnees/    sources.yml (registre versionné) ; programmes/ et rapports/ non versionnés
+docker-compose.yml  PostgreSQL 17 + pgvector
 frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (proxy.conf.json)
 .run/       Configurations de lancement IntelliJ (Backend, Frontend, Back + Front)
 ```
@@ -55,30 +57,34 @@ frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (pr
   prompt dans `extraction.service.InstructionsExtraction`, fichiers du banc via `bancessai.client.StockageBancEssai`.
 - Frontend : routage (`app.routes.ts`), `core/` (ping, statut du backend), `features/candidats/` et
   `features/banc-essai/` (`data`, `pages`, `components`).
+- **Base de données** : PostgreSQL 17 + pgvector (`docker compose up -d` à la racine), schéma par migrations Flyway
+  (`backend/src/main/resources/db/migration`, Hibernate en `validate`). Tables : candidat → source → version_source
+  (texte + empreinte SHA-256) → extraction (modèle, version du prompt, coût) → mesure. Candidats lus en base.
+- **Registre des sources** : `donnees/sources.yml` (versionné, validé par un humain, URL officielle obligatoire).
+  `POST /api/collecte/import-banc-essai` {dossier, fichier, modele, repetition, versionPrompt?} importe une extraction
+  déjà payée (vérifications refaites, idempotent). Les rapports enregistrent désormais `versionPrompt`
+  (`InstructionsExtraction.VERSION`, à incrémenter à chaque modification du prompt).
+- Tests base de données : Testcontainers (`support/BaseDeDonneesDeTest`) si Docker est disponible, sinon la base locale.
+- Guide pédagogique RAG / vecteurs : `docs/apprendre-rag.md` (une section par étape).
 - Textes réels de programmes : à déposer dans `donnees/programmes/*.txt` (non versionnés, sauf l'exemple fictif).
 - Clés API : variables d'environnement `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`.
-- Tests : 34 backend (doublures partagées dans `support/DonneesDeTest`), 4 frontend.
+- Tests : 38 backend (doublures partagées dans `support/DonneesDeTest`), 4 frontend.
 
 ## Plan
-1. **[CODÉE, banc d'essai à lancer] Spike Spring AI** : `POST /api/extraction` reçoit le texte brut d'un
-   programme et renvoie une liste de `Mesure` (thème, résumé, citation exacte, chiffrage annoncé
-   ou null) via la sortie structurée de Spring AI vers des records Java. En mémoire, pas de BDD.
-   But : juger la qualité d'extraction sur 2-3 vrais textes. Fournisseur LLM pas encore choisi
-   (comparaison Anthropic vs OpenAI, voir banc d'essai ci-dessous). Clé API via variable d'environnement, jamais commitée.
-   Spring AI 2.1 (BOM importé dans le pom) ; utiliser la sortie structurée native (.useProviderStructuredOutput()).
-   Banc d'essai prévu : Claude Sonnet 5.5 et GPT-6.2 Sol (haut de gamme), Claude Haiku 5.5 et GPT-6 Luna (économiques).
-2. Vérification automatique des citations et des chiffrages contre la source (faite).
-   Premier essai réel : Haiku sur le texte fictif, 9/9 citations vérifiées, mais un coût attribué à la mauvaise
-   mesure, d'où la vérification des chiffrages.
-3. PostgreSQL (docker-compose) + entités `Candidat`, `Source` (URL, date, hash), `Mesure`.
-4. Front de comparaison : grille candidats × thèmes, chaque mesure liée à sa citation.
-5. pgvector pour rapprocher les mesures similaires entre candidats + synthèse neutre.
-6. Afficher à côté des mesures les graphiques et schémas originaux des programmes (capture de page + lien),
-   sans interprétation par l'IA. Lecture des graphiques par un modèle : éventuelle seconde étude, plus tard.
-7. Ingestion automatisée (PDF / pages web, détection de changements par hash).
+1. Extraction par LLM + banc d'essai (fait ; modèles retenus : gpt-sol en prod, gpt-luna en dev).
+2. Vérification automatique des citations et des chiffrages (fait).
+3. PostgreSQL + pgvector, schéma relationnel, registre des sources, import des extractions (fait le 30/11/2026).
+4. **[PROCHAINE ÉTAPE] Collecteur** : télécharger les sources du registre (PDF : PDFBox, HTML : Jsoup), convertir et
+   nettoyer en texte, détecter les changements par empreinte, lancer l'extraction sur chaque nouvelle version.
+5. RAG : embeddings des mesures vérifiées (pgvector), rapprochement entre candidats, recherche en langage naturel,
+   résultats équilibrés par candidat. Documenter chaque concept dans `docs/apprendre-rag.md`.
+6. Front de comparaison : grille candidats × thèmes, chaque mesure liée à sa citation.
+7. Afficher les graphiques et schémas originaux des programmes à côté des mesures (sans interprétation par l'IA).
+8. Aide à la découverte de sources : l'IA propose, un humain valide.
 
 ## Commandes
 ```bash
+docker compose up -d                   # base PostgreSQL + pgvector
 cd backend && mvn spring-boot:run      # back
 cd backend && mvn test
 cd frontend && npm start               # front

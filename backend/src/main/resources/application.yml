@@ -1,6 +1,19 @@
 spring:
   application:
     name: comparateur-backend
+  config:
+    # Registre des sources officielles (versionné, validé par un humain) ; facultatif pour démarrer
+    import: optional:file:../donnees/sources.yml
+  # Base locale lancée par docker-compose.yml (identifiants de développement uniquement)
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/comparateur}
+    username: ${DB_USER:comparateur}
+    password: ${DB_PASSWORD:comparateur}
+  jpa:
+    # Le schéma est géré par les migrations Flyway (src/main/resources/db/migration), jamais par Hibernate
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
   ai:
     # Clés lues dans les variables d'environnement, jamais dans le code.
     # Valeur par défaut factice pour que l'appli démarre sans clé (les appels échoueront alors).

@@ -4,9 +4,12 @@ package fr.comparateur.extraction.service;
  * Prompt système de l'extraction, isolé pour être relu et versionné à part.
  * Toute modification change les résultats du banc d'essai : relancer la comparaison après.
  */
-final class InstructionsExtraction {
+public final class InstructionsExtraction {
 
     private InstructionsExtraction() {}
+
+    /** À incrémenter à chaque modification du texte : stocké avec chaque extraction pour la traçabilité. */
+    public static final String VERSION = "v4";
 
     static final String TEXTE = """
             Tu es un assistant d'extraction factuelle et strictement neutre.
