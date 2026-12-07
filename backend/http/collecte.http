@@ -1,0 +1,11 @@
+### Collecteur — à lancer depuis IntelliJ, backend démarré (docker compose up -d avant).
+### Équivalent PowerShell : Invoke-RestMethod -Method Post -Uri "http://localhost:8080/api/collecte?candidat=rn"
+
+### 1. Collecter tout le registre (donnees/sources.yml), SANS extraction : gratuit
+POST http://localhost:8080/api/collecte
+
+### 2. Un seul candidat
+POST http://localhost:8080/api/collecte?candidat=rn
+
+### 3. Collecter ET extraire avec le modèle par défaut (payant) : seulement les textes pas encore analysés
+POST http://localhost:8080/api/collecte?candidat=rn&extraire=true

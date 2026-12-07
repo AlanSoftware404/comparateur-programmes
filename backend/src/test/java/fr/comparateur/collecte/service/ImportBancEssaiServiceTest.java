@@ -25,6 +25,7 @@ import fr.comparateur.collecte.config.RegistreSources.CandidatRegistre;
 import fr.comparateur.collecte.config.RegistreSources.SourceRegistre;
 import fr.comparateur.collecte.domaine.RegistreInvalideException;
 import fr.comparateur.collecte.domaine.ResultatImport;
+import fr.comparateur.collecte.persistance.CollecteRepository;
 import fr.comparateur.extraction.persistance.ExtractionRepository;
 import fr.comparateur.extraction.persistance.MesureEntite;
 import fr.comparateur.extraction.service.ExtractionService;
@@ -51,6 +52,7 @@ class ImportBancEssaiServiceTest {
     @Autowired SourceRepository sources;
     @Autowired VersionSourceRepository versions;
     @Autowired ExtractionRepository extractions;
+    @Autowired CollecteRepository collectes;
 
     @Test
     void importeUneExtractionPuisNeCreeRienAuDeuxiemeImport() throws IOException {
@@ -95,8 +97,9 @@ class ImportBancEssaiServiceTest {
 
         var registre = new RegistreSources(List.of(new CandidatRegistre("candidat-fictif", "Candidat A", "Parti fictif 1",
                 List.of(new SourceRegistre("Programme fictif", url, TypeDocument.PDF, "candidat-fictif.txt")))));
-        var service = new ImportBancEssaiService(registre, bancEssai, new VerificateurCitations(),
-                candidats, sources, versions, extractions);
+        var enregistrement = new EnregistrementSources(candidats, sources, versions, extractions, collectes,
+                new VerificateurCitations());
+        var service = new ImportBancEssaiService(registre, bancEssai, enregistrement);
         return new Contexte(service, dossierRapport);
     }
 }

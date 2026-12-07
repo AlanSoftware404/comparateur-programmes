@@ -75,6 +75,12 @@ comparateur:
         modele: gpt-6-luna
         prix-entree: 0.10
         prix-sortie: 0.50
+  collecte:
+    # Le robot s'identifie, avec un lien vers le projet pour qu'un webmaster sache qui passe et pourquoi
+    user-agent: "ComparateurProgrammes/0.1 (+https://github.com/AlanSoftware404/comparateur-programmes)"
+    delai: 30s
+    taille-max-octets: 52428800       # 50 Mo
+    pause-entre-requetes: 1s          # entre deux requêtes vers le même site
   banc-essai:
     # Dossier des textes de programmes (.txt), relatif au dossier backend/
     dossier-programmes: ../donnees/programmes

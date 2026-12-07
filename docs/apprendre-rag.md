@@ -63,9 +63,69 @@ du texte change.
 
 ---
 
+## Étape 2 — L'ingestion : faire entrer les documents officiels
+
+### Où on en est dans un système RAG
+
+Un système RAG (*Retrieval-Augmented Generation*) a deux moitiés :
+
+```
+INGESTION (hors ligne, une fois par document)          INTERROGATION (à chaque question)
+collecter → convertir → nettoyer → découper → vectoriser    question → vecteur → recherche → réponse sourcée
+└──────────── étape 2 ────────────┘ └── étape 3 ──┘
+```
+
+La qualité de tout ce qui suit dépend de l'ingestion : un texte mal converti donne des citations introuvables,
+des vecteurs bruités et des réponses fausses. On dit souvent *garbage in, garbage out*.
+
+### Le collecteur (`collecte/service/CollecteService.java`)
+
+Pour chaque source du registre `donnees/sources.yml` :
+
+1. **Télécharger** l'URL officielle, en robot poli (`AccesWebPoli`) : il s'identifie (`User-Agent` avec un lien
+   vers le projet), lit et respecte le **robots.txt** du site (`RobotsTxt`), et fait une pause entre deux requêtes
+   vers le même site.
+2. **Convertir** en texte, sans IA (`ConvertisseurDocument`) : PDFBox lit la couche texte des PDF, page par page ;
+   jsoup garde le contenu d'une page web sans les menus, scripts et pieds de page. Garde-fou : si le registre
+   annonce un PDF et que le site renvoie une page HTML (erreur, connexion requise), on refuse.
+3. **Nettoyer** (`NettoyeurTexte`) : en-têtes, pieds et numéros de page retirés, mots coupés recollés.
+   Une ligne contenant une somme d'argent n'est jamais retirée, et la liste des lignes retirées est rendue.
+4. **Comparer l'empreinte** SHA-256 du texte à celles déjà connues : même texte, rien à faire ; texte nouveau,
+   nouvelle version. L'extraction (payante) n'est lancée que sur demande, une seule fois par texte, modèle et prompt.
+
+Le fichier original (le PDF tel que téléchargé) est gardé en base, dans `version_source.contenu_original` :
+si le site le modifie ou le supprime, on peut toujours montrer ce qui a été lu. Chaque passage est journalisé
+dans la table `collecte`, même quand rien n'a changé.
+
+### Pourquoi l'empreinte porte sur le texte, pas sur le fichier
+
+Un PDF peut être régénéré (nouvelle date dans ses métadonnées, autre compression) sans qu'un seul mot change.
+Une empreinte sur le fichier déclencherait une nouvelle extraction payante pour rien. L'empreinte sur le texte
+nettoyé ne change que si le contenu change. Revers : une nouvelle règle de nettoyage change le texte de tous
+les documents, donc leurs empreintes. Le nettoyage doit être stable.
+
+### Mesurer la qualité de la conversion
+
+Pas de « ça a l'air bien » : on rejoue les citations déjà vérifiées d'une extraction réelle contre le texte
+produit automatiquement. Une citation introuvable désigne un défaut de conversion précis (voir le journal d'étude,
+7/12/2026). C'est le même principe que le banc d'essai : une métrique, puis des corrections ciblées.
+
+### Où regarder dans le code
+
+| Concept | Fichier |
+|---|---|
+| Orchestration de la collecte | `collecte/service/CollecteService.java` |
+| robots.txt (RFC 9309) | `collecte/service/RobotsTxt.java` |
+| Accès réseau isolé derrière une interface (doublure dans les tests) | `collecte/client/ClientHttp.java` |
+| PDF / HTML → texte | `collecte/service/ConvertisseurDocument.java` |
+| Nettoyage et ses garde-fous | `collecte/service/NettoyeurTexte.java` |
+| Original et journal en base | `db/migration/V2__collecte.sql` |
+
+---
+
 ## Étapes suivantes (à venir)
 
-2. **Les embeddings** : transformer une mesure en vecteur de nombres ; ce que « proche » veut dire (similarité cosinus).
-3. **La recherche par similarité** avec pgvector : index, requêtes, pièges.
-4. **Le RAG** : retrouver les mesures pertinentes puis les présenter (ou les faire résumer) en gardant les citations,
+3. **Les embeddings** : transformer une mesure en vecteur de nombres ; ce que « proche » veut dire (similarité cosinus).
+4. **La recherche par similarité** avec pgvector : index, requêtes, pièges.
+5. **Le RAG** : retrouver les mesures pertinentes puis les présenter (ou les faire résumer) en gardant les citations,
    et en restant équitable entre candidats.

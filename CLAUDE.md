@@ -36,7 +36,7 @@ frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (pr
 
 ## État actuel
 - Endpoints : `GET /api/ping`, `GET /api/candidats[/{id}]`, `/actuator/health`
-- Étape 1 codée (branche `etape-1-extraction`) :
+- Extraction et banc d'essai :
   - `POST /api/extraction` {texte, modele} → mesures + `citationVerifiee` + `statutChiffrage`
     (AUCUN / VERIFIE / NON_VERIFIE : un chiffrage n'est vérifié que s'il figure dans la citation vérifiée
     de sa propre mesure) + métriques (tokens, coût $, durée)
@@ -64,19 +64,28 @@ frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (pr
   `POST /api/collecte/import-banc-essai` {dossier, fichier, modele, repetition, versionPrompt?} importe une extraction
   déjà payée (vérifications refaites, idempotent). Les rapports enregistrent désormais `versionPrompt`
   (`InstructionsExtraction.VERSION`, à incrémenter à chaque modification du prompt).
+- **Collecteur** (`collecte.service.CollecteService`) : `POST /api/collecte[?candidat=slug][&extraire=true]`
+  télécharge chaque URL du registre (robots.txt respecté, User-Agent identifié, pause entre requêtes), convertit
+  (PDF : PDFBox, HTML : jsoup), nettoie (`NettoyeurTexte` : en-têtes, pieds, numéros de page, mots coupés ; jamais
+  une ligne avec une somme d'argent ; lignes retirées rendues dans le bilan) et n'enregistre une version que si
+  l'empreinte du texte change. Original gardé (`version_source.contenu_original`), chaque passage journalisé
+  (table `collecte`, migration V2). `extraire=true` lance le modèle par défaut une seule fois par texte/modèle/prompt.
+  Plan B : `fichier-local` du registre si le site bloque. Requêtes : `backend/http/collecte.http`.
+  Validation réelle : 57/57 citations GPT Sol retrouvées dans le texte converti automatiquement (PDF LFI).
+- Règle éditoriale du registre : pour chaque candidat, seulement les programmes et budgets les plus récents.
 - Tests base de données : Testcontainers (`support/BaseDeDonneesDeTest`) si Docker est disponible, sinon la base locale.
 - Guide pédagogique RAG / vecteurs : `docs/apprendre-rag.md` (une section par étape).
 - Textes réels de programmes : à déposer dans `donnees/programmes/*.txt` (non versionnés, sauf l'exemple fictif).
 - Clés API : variables d'environnement `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`.
-- Tests : 38 backend (doublures partagées dans `support/DonneesDeTest`), 4 frontend.
+- Tests : 56 backend (doublures partagées dans `support/DonneesDeTest`), 4 frontend.
 
 ## Plan
 1. Extraction par LLM + banc d'essai (fait ; modèles retenus : gpt-sol en prod, gpt-luna en dev).
 2. Vérification automatique des citations et des chiffrages (fait).
 3. PostgreSQL + pgvector, schéma relationnel, registre des sources, import des extractions (fait le 30/11/2026).
-4. **[PROCHAINE ÉTAPE] Collecteur** : télécharger les sources du registre (PDF : PDFBox, HTML : Jsoup), convertir et
-   nettoyer en texte, détecter les changements par empreinte, lancer l'extraction sur chaque nouvelle version.
-5. RAG : embeddings des mesures vérifiées (pgvector), rapprochement entre candidats, recherche en langage naturel,
+4. Collecteur : téléchargement poli, conversion, nettoyage mesuré, détection des changements, extraction sur demande
+   (fait le 07/12/2026). Reste : planification automatique (collecte périodique) quand le registre sera complet.
+5. **[PROCHAINE ÉTAPE]** RAG : embeddings des mesures vérifiées (pgvector), rapprochement entre candidats, recherche en langage naturel,
    résultats équilibrés par candidat. Documenter chaque concept dans `docs/apprendre-rag.md`.
 6. Front de comparaison : grille candidats × thèmes, chaque mesure liée à sa citation.
 7. Afficher les graphiques et schémas originaux des programmes à côté des mesures (sans interprétation par l'IA).

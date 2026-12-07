@@ -2,7 +2,11 @@
 # Chaque source est validée par un humain : URL officielle (site du candidat ou du parti), titre, format.
 # Aucune mesure ne sera enregistrée pour une source sans URL vérifiable.
 #
-# fichier-local : nom du texte déjà converti dans donnees/programmes/ (en attendant le collecteur automatique).
+# Règle éditoriale : pour chaque candidat, uniquement les programmes et budgets les plus récents, les plus proches
+# de la présidentielle 2027 (pas les programmes d'élections passées). L'URL pointe vers le document lui-même.
+#
+# Le collecteur (POST /api/collecte) télécharge chaque URL, convertit, nettoie et détecte les changements.
+# fichier-local (facultatif) : plan B, texte déposé dans donnees/programmes/ si le site bloque le téléchargement.
 # Toute modification de ce fichier demande de redémarrer le backend.
 
 comparateur:
@@ -16,3 +20,12 @@ comparateur:
             url: A_COMPLETER              # URL officielle du PDF (celle d'où il a été téléchargé)
             type: PDF
             fichier-local: lfi_comptes-publics_2026-10.txt
+
+      - slug: rn
+        nom: Rassemblement national       # à remplacer par le nom du candidat une fois désigné
+        parti: Rassemblement national
+        sources:
+          - titre: "Contre-budget 2027 — bilan et comparaison (groupe RN à l'Assemblée)"
+            url: https://back.deputes-rn.fr/wp-content/uploads/2026/10/GRN-CONTRE-BUDGET-2027-DOSSIER.pdf
+            type: PDF
+            fichier-local: rn_contre-budget-2027_2026-10.txt

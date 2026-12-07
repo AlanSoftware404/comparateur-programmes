@@ -120,6 +120,19 @@ Critères écartés volontairement : la « qualité d'analyse » ou la capacité
 - **La traçabilité devient structurelle.** Chaque mesure en base est reliée à l'extraction qui l'a produite
   (modèle, version du prompt, coût) et à la version exacte du texte (empreinte SHA-256). Une source sans URL
   officielle est refusée : le principe « aucune mesure sans source vérifiable » est appliqué par le code.
+- **Quels documents comparer ? Les plus récents et de même nature (07/12/2026).** Fin 2026, aucun candidat n'a
+  publié de programme complet : un parti propose sur son site son programme des législatives 2024, un autre un
+  document budgétaire d'octobre 2026. Comparer un programme de 2024 à un budget de 2026 serait biaisé (époque,
+  contexte et nature différents). Règle éditoriale inscrite dans le registre : pour chaque candidat, seulement les
+  programmes et budgets les plus proches de la présidentielle, en pointant vers le document lui-même. La recherche
+  des documents a aussi montré qu'un site de parti peut renvoyer vers un site de campagne vide : d'où la validation humaine.
+- **Le collecteur : du code, pas de l'IA (07/12/2026).** Télécharger, convertir, nettoyer et détecter les changements
+  sont des tâches déterministes : aucun modèle n'intervient avant l'extraction. Le robot s'identifie, respecte le
+  robots.txt des sites et espace ses requêtes. Le document original est gardé en base comme preuve. L'extraction
+  payante ne se déclenche que sur demande et une seule fois par texte, modèle et prompt.
+- **Empreinte sur le texte, pas sur le fichier.** Un PDF peut être régénéré sans qu'un mot change (métadonnées, date) :
+  une empreinte du fichier relancerait une extraction payante pour rien. Revers assumé : modifier le nettoyage change
+  le texte, donc l'empreinte, de tous les documents. Le nettoyage doit donc être stable et mesuré avant d'être changé.
 - **Choix des modèles validé (22/11/2026).** GPT Sol pour l'extraction finale (meilleure couverture, très stable,
   environ 8 centimes par document), GPT Luna pendant le développement (bon marché et rapide). Le choix est inscrit
   dans la configuration (modèle par défaut selon l'environnement), pas seulement dans ce journal : changer de modèle
@@ -185,6 +198,17 @@ Critères écartés volontairement : la « qualité d'analyse » ou la capacité
 - **Vérifier qu'on mesure la bonne version.** Un essai a tourné sur l'ancien code sans qu'on s'en rende compte
   (la compilation n'avait pas pris les derniers fichiers). C'est le nombre de tokens d'entrée, plus élevé avec le
   nouveau prompt, qui a servi d'empreinte. Un comparatif doit toujours pouvoir prouver quelle version il évalue.
+- **Mesurer la conversion automatique avec les citations déjà vérifiées (07/12/2026).** Pour savoir si la conversion
+  automatique d'un PDF vaut la conversion faite à la main, on a rejoué les citations d'une extraction réelle contre le
+  texte produit par le collecteur. Premier essai : 52 sur 57 retrouvées. Chaque échec désignait un défaut précis :
+  les titres courants de section en haut de page (différents d'une section à l'autre, donc invisibles pour une règle
+  « ligne présente sur la moitié des pages ») et un mot coupé juste avant un changement de page. Après correction :
+  57 sur 57, sans aucune intervention humaine. Une citation vérifiée sert donc deux fois : contre l'hallucination,
+  et comme test de non-régression de toute la chaîne de préparation.
+- **Un nettoyage trop zélé détruit les tableaux.** Une règle « ligne répétée sur beaucoup de pages = en-tête » aurait
+  supprimé les montants et intitulés de colonnes d'un document budgétaire fait de tableaux. Les en-têtes ne sont donc
+  cherchés qu'en haut et en bas des pages, un nombre seul n'est retiré que s'il ressemble au numéro de la page,
+  et une ligne contenant une somme d'argent n'est jamais retirée.
 - **Le coût n'est pas un frein pour expérimenter.** Les essais sur texte court coûtent quelques centimes. Ce qui coûte, c'est de relancer sans méthode.
 
 ---
