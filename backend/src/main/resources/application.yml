@@ -1,4 +1,10 @@
 spring:
+  # Annonce « charset=UTF-8 » dans chaque réponse : sans lui, Windows PowerShell 5.1 (Invoke-RestMethod)
+  # décode le JSON en ISO-8859-1 et affiche « Ã© » à la place de « é ».
+  servlet:
+    encoding:
+      charset: UTF-8
+      force: true
   application:
     name: comparateur-backend
   config:

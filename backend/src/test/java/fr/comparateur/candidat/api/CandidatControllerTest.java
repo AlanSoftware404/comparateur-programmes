@@ -2,6 +2,8 @@ package fr.comparateur.candidat.api;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.hamcrest.Matchers.containsString;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -32,6 +34,8 @@ class CandidatControllerTest {
 
         mockMvc.perform(get("/api/candidats"))
                 .andExpect(status().isOk())
+                // Windows PowerShell 5.1 a besoin du charset pour afficher les accents correctement
+                .andExpect(header().string("Content-Type", containsString("charset=UTF-8")))
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].id").value("candidat-a"));
     }
