@@ -18,10 +18,6 @@ comparateur:
         nom: La France insoumise          # à remplacer par le nom du candidat une fois désigné
         parti: La France insoumise
         sources:
-          - titre: "Comment nous allons remettre de l'ordre dans les comptes publics"
-            url: A_COMPLETER              # URL officielle du PDF (celle d'où il a été téléchargé)
-            type: PDF
-            fichier-local: lfi_comptes-publics_2026-10.txt
           - titre: "L'Avenir en commun — livre programme (version en ligne)"
             url: https://melenchon2027.fr/programme/livre/
             type: HTML
