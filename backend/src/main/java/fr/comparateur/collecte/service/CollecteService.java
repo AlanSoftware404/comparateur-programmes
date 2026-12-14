@@ -18,6 +18,7 @@ import fr.comparateur.collecte.config.RegistreSources;
 import fr.comparateur.collecte.config.RegistreSources.CandidatRegistre;
 import fr.comparateur.collecte.config.RegistreSources.SourceRegistre;
 import fr.comparateur.collecte.domaine.ConversionException;
+import fr.comparateur.collecte.domaine.LienSommaire;
 import fr.comparateur.collecte.domaine.RegistreInvalideException;
 import fr.comparateur.collecte.domaine.ResultatCollecte;
 import fr.comparateur.collecte.domaine.StatutCollecte;
@@ -29,6 +30,7 @@ import fr.comparateur.extraction.service.ExtractionService;
 import fr.comparateur.extraction.service.InstructionsExtraction;
 import fr.comparateur.llm.service.CatalogueModeles;
 import fr.comparateur.source.domaine.OrigineVersion;
+import fr.comparateur.source.domaine.TypeDocument;
 import fr.comparateur.source.persistance.SourceEntite;
 
 /**
@@ -38,6 +40,7 @@ import fr.comparateur.source.persistance.SourceEntite;
  * L'extraction (payante) n'est lancée que sur demande, et jamais deux fois pour le même texte, le même modèle
  * et le même prompt. Plan B : si le site bloque le téléchargement, le fichier déposé dans donnees/programmes/
  * (champ fichier-local du registre) est utilisé, et le bilan le signale.
+ * Une source marquée suivre-liens est un sommaire : chaque page du document qu'il référence devient une source.
  */
 @Service
 public class CollecteService {
@@ -48,6 +51,7 @@ public class CollecteService {
     private final ClientHttp clientHttp;
     private final CollecteProperties proprietes;
     private final ConvertisseurDocument convertisseur;
+    private final ExtracteurLiens extracteurLiens;
     private final NettoyeurTexte nettoyeur;
     private final EnregistrementSources enregistrement;
     private final BancEssaiService bancEssai;
@@ -55,13 +59,14 @@ public class CollecteService {
     private final CatalogueModeles catalogue;
 
     public CollecteService(RegistreSources registre, ClientHttp clientHttp, CollecteProperties proprietes,
-                           ConvertisseurDocument convertisseur, NettoyeurTexte nettoyeur,
+                           ConvertisseurDocument convertisseur, ExtracteurLiens extracteurLiens, NettoyeurTexte nettoyeur,
                            EnregistrementSources enregistrement, BancEssaiService bancEssai,
                            ExtractionService extraction, CatalogueModeles catalogue) {
         this.registre = registre;
         this.clientHttp = clientHttp;
         this.proprietes = proprietes;
         this.convertisseur = convertisseur;
+        this.extracteurLiens = extracteurLiens;
         this.nettoyeur = nettoyeur;
         this.enregistrement = enregistrement;
         this.bancEssai = bancEssai;
@@ -86,23 +91,80 @@ public class CollecteService {
         List<ResultatCollecte> bilan = new ArrayList<>();
         for (CandidatRegistre candidat : candidats) {
             for (SourceRegistre source : candidat.sources()) {
-                ResultatCollecte resultat = collecterSource(web, candidat, source, extraire);
-                LOG.info("Collecte {} / {} : {} {}", candidat.slug(), source.titre(), resultat.statut(),
-                        resultat.message() == null ? "" : "(" + resultat.message() + ")");
-                bilan.add(resultat);
+                List<ResultatCollecte> resultats = source.suivreLiens()
+                        ? collecterSommaire(web, candidat, source, extraire)
+                        : List.of(collecterSource(web, candidat, source, extraire, null));
+                resultats.forEach(r -> LOG.info("Collecte {} / {} : {} {}", candidat.slug(), r.source(), r.statut(),
+                        r.message() == null ? "" : "(" + r.message() + ")"));
+                bilan.addAll(resultats);
             }
         }
         return bilan;
     }
 
+    /**
+     * Un programme publié en ligne, un chapitre par page : le sommaire est enregistré comme une source dont le texte
+     * est la liste de ses liens (son empreinte change si un chapitre est ajouté ou renommé), puis chaque page trouvée
+     * est collectée comme une source à part entière, rattachée au sommaire. Le sommaire lui-même n'est jamais extrait.
+     */
+    private List<ResultatCollecte> collecterSommaire(AccesWebPoli web, CandidatRegistre candidat, SourceRegistre entree,
+                                                     boolean extraire) {
+        try {
+            EnregistrementSources.verifierEntree(entree, candidat.slug() + " / " + entree.titre());
+        } catch (RegistreInvalideException e) {
+            return List.of(ResultatCollecte.erreur(candidat.slug(), entree.titre(), entree.url(), e.getMessage()));
+        }
+        SourceEntite sommaire = enregistrement.enregistrerSource(candidat, entree);
+
+        Document page;
+        List<LienSommaire> liens;
+        try {
+            page = web.telecharger(URI.create(entree.url()));
+            liens = extracteurLiens.liens(page.contenu(), entree.url());
+        } catch (TelechargementException e) {
+            enregistrement.journaliser(sommaire, StatutCollecte.ERREUR, null, e.getMessage());
+            return List.of(ResultatCollecte.erreur(candidat.slug(), entree.titre(), entree.url(), e.getMessage()));
+        }
+        if (liens.isEmpty()) {
+            String message = "Aucune page trouvée sous l'adresse du sommaire : vérifier l'URL ou retirer suivre-liens.";
+            enregistrement.journaliser(sommaire, StatutCollecte.ERREUR, null, message);
+            return List.of(ResultatCollecte.erreur(candidat.slug(), entree.titre(), entree.url(), message));
+        }
+        String message = liens.size() + " pages trouvées.";
+        if (liens.size() > proprietes.maxPagesParSommaire()) {
+            message = liens.size() + " pages trouvées, seules les " + proprietes.maxPagesParSommaire()
+                    + " premières sont suivies (comparateur.collecte.max-pages-par-sommaire).";
+            liens = liens.subList(0, proprietes.maxPagesParSommaire());
+        }
+
+        StringBuilder plan = new StringBuilder();
+        liens.forEach(l -> plan.append(l.titre()).append(" — ").append(l.url()).append('\n'));
+        VersionEnregistree version = enregistrement.enregistrerVersion(sommaire, plan.toString(),
+                OrigineVersion.TELECHARGEMENT, page.contenu(), page.typeContenu());
+        StatutCollecte statut = version.nouvelle() ? StatutCollecte.NOUVELLE_VERSION : StatutCollecte.INCHANGEE;
+        enregistrement.journaliser(sommaire, statut, version.version(), message);
+
+        List<ResultatCollecte> bilan = new ArrayList<>();
+        bilan.add(new ResultatCollecte(candidat.slug(), entree.titre(), entree.url(), statut, OrigineVersion.TELECHARGEMENT,
+                version.version().getId(), version.version().getEmpreinte().substring(0, 12), plan.length(), List.of(),
+                null, null, null, null, message));
+        for (LienSommaire lien : liens) {
+            TypeDocument type = lien.url().toLowerCase().endsWith(".pdf") ? TypeDocument.PDF : TypeDocument.HTML;
+            bilan.add(collecterSource(web, candidat, new SourceRegistre(lien.titre(), lien.url(), type, null, false),
+                    extraire, sommaire));
+        }
+        return bilan;
+    }
+
+    /** @param parent le sommaire d'où la page a été découverte, ou null pour une source inscrite au registre */
     private ResultatCollecte collecterSource(AccesWebPoli web, CandidatRegistre candidat, SourceRegistre entree,
-                                             boolean extraire) {
+                                             boolean extraire, SourceEntite parent) {
         try {
             EnregistrementSources.verifierEntree(entree, candidat.slug() + " / " + entree.titre());
         } catch (RegistreInvalideException e) {
             return ResultatCollecte.erreur(candidat.slug(), entree.titre(), entree.url(), e.getMessage());
         }
-        SourceEntite source = enregistrement.enregistrerSource(candidat, entree);
+        SourceEntite source = enregistrement.enregistrerSource(candidat, entree, parent);
 
         TexteObtenu obtenu;
         try {

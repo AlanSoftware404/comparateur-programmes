@@ -93,6 +93,11 @@ Pour chaque source du registre `donnees/sources.yml` :
 4. **Comparer l'empreinte** SHA-256 du texte à celles déjà connues : même texte, rien à faire ; texte nouveau,
    nouvelle version. L'extraction (payante) n'est lancée que sur demande, une seule fois par texte, modèle et prompt.
 
+**Programme publié en pages web.** Une source marquée `suivre-liens: true` est un sommaire : le collecteur suit
+ses liens situés sous la même adresse (`ExtracteurLiens`) et traite chaque page comme une source distincte.
+Pour un futur RAG, c'est aussi un premier découpage naturel du document (par chapitre), qui garde à chaque
+morceau son adresse d'origine.
+
 Le fichier original (le PDF tel que téléchargé) est gardé en base, dans `version_source.contenu_original` :
 si le site le modifie ou le supprime, on peut toujours montrer ce qui a été lu. Chaque passage est journalisé
 dans la table `collecte`, même quand rien n'a changé.
@@ -118,6 +123,7 @@ produit automatiquement. Une citation introuvable désigne un défaut de convers
 | robots.txt (RFC 9309) | `collecte/service/RobotsTxt.java` |
 | Accès réseau isolé derrière une interface (doublure dans les tests) | `collecte/client/ClientHttp.java` |
 | PDF / HTML → texte | `collecte/service/ConvertisseurDocument.java` |
+| Suivi d'un sommaire (un chapitre = une source) | `collecte/service/ExtracteurLiens.java`, migration V3 |
 | Nettoyage et ses garde-fous | `collecte/service/NettoyeurTexte.java` |
 | Original et journal en base | `db/migration/V2__collecte.sql` |
 

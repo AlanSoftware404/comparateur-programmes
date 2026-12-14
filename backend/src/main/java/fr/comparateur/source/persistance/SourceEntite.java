@@ -41,6 +41,11 @@ public class SourceEntite {
     @Column(nullable = false)
     private boolean active = true;
 
+    /** Le sommaire d'où cette page a été découverte ; null pour une source inscrite directement au registre. */
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "parent_id")
+    private SourceEntite parent;
+
     protected SourceEntite() {
         // requis par JPA
     }
@@ -52,10 +57,21 @@ public class SourceEntite {
         this.typeDocument = typeDocument;
     }
 
+    public SourceEntite(CandidatEntite candidat, String titre, String url, TypeDocument typeDocument, SourceEntite parent) {
+        this(candidat, titre, url, typeDocument);
+        this.parent = parent;
+    }
+
+    /** Le titre suit le registre, ou le texte du lien dans le sommaire (un chapitre peut être renommé). */
+    public void renommer(String nouveauTitre) {
+        this.titre = nouveauTitre;
+    }
+
     public Long getId() { return id; }
     public CandidatEntite getCandidat() { return candidat; }
     public String getTitre() { return titre; }
     public String getUrl() { return url; }
     public TypeDocument getTypeDocument() { return typeDocument; }
     public boolean isActive() { return active; }
+    public SourceEntite getParent() { return parent; }
 }

@@ -81,6 +81,7 @@ comparateur:
     delai: 30s
     taille-max-octets: 52428800       # 50 Mo
     pause-entre-requetes: 1s          # entre deux requêtes vers le même site
+    max-pages-par-sommaire: 100       # garde-fou pour les sources « suivre-liens »
   banc-essai:
     # Dossier des textes de programmes (.txt), relatif au dossier backend/
     dossier-programmes: ../donnees/programmes

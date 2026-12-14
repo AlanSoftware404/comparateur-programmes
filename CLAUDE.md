@@ -71,13 +71,16 @@ frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (pr
   l'empreinte du texte change. Original gardé (`version_source.contenu_original`), chaque passage journalisé
   (table `collecte`, migration V2). `extraire=true` lance le modèle par défaut une seule fois par texte/modèle/prompt.
   Plan B : `fichier-local` du registre si le site bloque. Requêtes : `backend/http/collecte.http`.
+  `suivre-liens: true` : la page du registre est un sommaire ; ses liens situés sous la même adresse (un niveau,
+  max `max-pages-par-sommaire`) deviennent des sources filles (`source.parent_id`, migration V3), chacune avec
+  son empreinte et son extraction ; le texte du sommaire = la liste de ses liens (jamais extrait).
   Validation réelle : 57/57 citations GPT Sol retrouvées dans le texte converti automatiquement (PDF LFI).
 - Règle éditoriale du registre : pour chaque candidat, seulement les programmes et budgets les plus récents.
 - Tests base de données : Testcontainers (`support/BaseDeDonneesDeTest`) si Docker est disponible, sinon la base locale.
 - Guide pédagogique RAG / vecteurs : `docs/apprendre-rag.md` (une section par étape).
 - Textes réels de programmes : à déposer dans `donnees/programmes/*.txt` (non versionnés, sauf l'exemple fictif).
 - Clés API : variables d'environnement `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`.
-- Tests : 56 backend (doublures partagées dans `support/DonneesDeTest`), 4 frontend.
+- Tests : 58 backend (doublures partagées dans `support/DonneesDeTest`), 4 frontend.
 
 ## Plan
 1. Extraction par LLM + banc d'essai (fait ; modèles retenus : gpt-sol en prod, gpt-luna en dev).

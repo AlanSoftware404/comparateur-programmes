@@ -25,7 +25,9 @@ public record RegistreSources(List<CandidatRegistre> candidats) {
     }
 
     /**
-     * @param fichierLocal nom du fichier texte dans donnees/programmes/ (conversion déjà faite), en attendant le collecteur
+     * @param fichierLocal plan B : texte déjà converti dans donnees/programmes/, utilisé si le site bloque le téléchargement
+     * @param suivreLiens  la page est un sommaire : le collecteur suit ses liens vers les pages situées sous la même
+     *                     adresse (ex. /programme/livre/chapitre1) et traite chacune comme une source à part
      */
-    public record SourceRegistre(String titre, String url, TypeDocument type, String fichierLocal) {}
+    public record SourceRegistre(String titre, String url, TypeDocument type, String fichierLocal, boolean suivreLiens) {}
 }

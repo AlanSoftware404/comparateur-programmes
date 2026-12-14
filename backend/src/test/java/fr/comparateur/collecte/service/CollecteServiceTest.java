@@ -148,7 +148,7 @@ class CollecteServiceTest {
     @Test
     void signaleUneSourceSansUrlSansRienEnregistrer() {
         var registre = new RegistreSources(List.of(new CandidatRegistre("candidat-fictif", "Candidat A", "Parti fictif 1",
-                List.of(new SourceRegistre("Programme fictif", "A_COMPLETER", TypeDocument.HTML, null)))));
+                List.of(new SourceRegistre("Programme fictif", "A_COMPLETER", TypeDocument.HTML, null, false)))));
 
         long sourcesAvant = sources.count();
 
@@ -159,9 +159,45 @@ class CollecteServiceTest {
         assertThat(sources.count()).isEqualTo(sourcesAvant);
     }
 
+    @Test
+    void suitLesChapitresDUnSommaireEtLesTraiteCommeDesSourcesDistinctes() {
+        String sommaire = "https://parti-fictif.example/programme/livre/";
+        web.pages.put(sommaire, html("""
+                <nav><a href="/">Accueil</a><a href="/programme/commander/">Acheter le livre</a></nav>
+                <main><h1>Table des matières</h1>
+                  <a href="/programme/livre/introduction">Introduction</a>
+                  <a href="/programme/livre/partie1/chapitre1">Chapitre 1 : Santé</a>
+                  <a href="/programme/livre/partie1/chapitre1/#mesures">Chapitre 1 : Santé</a>
+                </main>"""));
+        web.pages.put(sommaire + "introduction", page("Introduction du programme fictif du Candidat A."));
+        web.pages.put(sommaire + "partie1/chapitre1", page(DonneesDeTest.TEXTE));
+        var registre = new RegistreSources(List.of(new CandidatRegistre("candidat-fictif", "Candidat A", "Parti fictif 1",
+                List.of(new SourceRegistre("Livre programme fictif", sommaire, TypeDocument.HTML, null, true)))));
+        CollecteService service = serviceAvec(registre);
+
+        List<ResultatCollecte> premiere = service.collecter(null, true);
+        List<ResultatCollecte> seconde = service.collecter(null, false);
+
+        // le sommaire, puis ses deux pages (lien en double ignoré, menus ignorés)
+        assertThat(premiere).extracting(ResultatCollecte::source)
+                .containsExactly("Livre programme fictif", "Introduction", "Chapitre 1 : Santé");
+        assertThat(premiere).extracting(ResultatCollecte::statut).containsOnly(StatutCollecte.NOUVELLE_VERSION);
+        assertThat(premiere.getFirst().extractionId()).isNull(); // le sommaire n'est jamais extrait
+        assertThat(premiere.get(2).extractionId()).isNotNull();
+        var chapitre = sources.findByCandidatIdAndUrl(
+                candidats.findBySlug("candidat-fictif").orElseThrow().getId(), sommaire + "partie1/chapitre1").orElseThrow();
+        assertThat(chapitre.getParent().getUrl()).isEqualTo(sommaire); // chaque mesure pourra pointer vers son chapitre
+        assertThat(seconde).extracting(ResultatCollecte::statut).containsOnly(StatutCollecte.INCHANGEE);
+    }
+
+    private static ClientHttp.Document html(String corps) {
+        return new ClientHttp.Document(("<html><body>" + corps + "</body></html>").getBytes(StandardCharsets.UTF_8),
+                "text/html; charset=UTF-8");
+    }
+
     private CollecteService service(String fichierLocal) {
         return serviceAvec(new RegistreSources(List.of(new CandidatRegistre("candidat-fictif", "Candidat A", "Parti fictif 1",
-                List.of(new SourceRegistre("Programme fictif", URL, TypeDocument.HTML, fichierLocal))))));
+                List.of(new SourceRegistre("Programme fictif", URL, TypeDocument.HTML, fichierLocal, false))))));
     }
 
     private CollecteService serviceAvec(RegistreSources registre) {
@@ -173,8 +209,8 @@ class CollecteServiceTest {
                 new StockageBancEssai(props, JsonMapper.builder().build()), props);
         var enregistrement = new EnregistrementSources(candidats, sources, versions, extractions, collectes,
                 new VerificateurCitations());
-        var proprietes = new CollecteProperties("ComparateurProgrammes/test", Duration.ofSeconds(5), 0, Duration.ZERO);
-        return new CollecteService(registre, web, proprietes, new ConvertisseurDocument(), new NettoyeurTexte(),
+        var proprietes = new CollecteProperties("ComparateurProgrammes/test", Duration.ofSeconds(5), 0, Duration.ZERO, 0);
+        return new CollecteService(registre, web, proprietes, new ConvertisseurDocument(), new ExtracteurLiens(), new NettoyeurTexte(),
                 enregistrement, bancEssai, extraction, catalogue);
     }
 

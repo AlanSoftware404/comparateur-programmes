@@ -96,7 +96,7 @@ class ImportBancEssaiServiceTest {
                 .getFileName().toString();
 
         var registre = new RegistreSources(List.of(new CandidatRegistre("candidat-fictif", "Candidat A", "Parti fictif 1",
-                List.of(new SourceRegistre("Programme fictif", url, TypeDocument.PDF, "candidat-fictif.txt")))));
+                List.of(new SourceRegistre("Programme fictif", url, TypeDocument.PDF, "candidat-fictif.txt", false)))));
         var enregistrement = new EnregistrementSources(candidats, sources, versions, extractions, collectes,
                 new VerificateurCitations());
         var service = new ImportBancEssaiService(registre, bancEssai, enregistrement);

@@ -68,13 +68,21 @@ public class EnregistrementSources {
     /** Crée ou met à jour le candidat (le registre fait foi), puis retrouve ou crée la source par son URL. */
     @Transactional
     public SourceEntite enregistrerSource(CandidatRegistre entreeCandidat, SourceRegistre entreeSource) {
+        return enregistrerSource(entreeCandidat, entreeSource, null);
+    }
+
+    /** @param parent le sommaire d'où la page a été découverte, ou null */
+    @Transactional
+    public SourceEntite enregistrerSource(CandidatRegistre entreeCandidat, SourceRegistre entreeSource, SourceEntite parent) {
         CandidatEntite candidat = candidats.findBySlug(entreeCandidat.slug())
                 .orElseGet(() -> new CandidatEntite(entreeCandidat.slug(), entreeCandidat.nom(), entreeCandidat.parti()));
         candidat.renommer(entreeCandidat.nom(), entreeCandidat.parti());
         CandidatEntite enregistre = candidats.save(candidat);
-        return sources.findByCandidatIdAndUrl(enregistre.getId(), entreeSource.url())
-                .orElseGet(() -> sources.save(new SourceEntite(enregistre, entreeSource.titre(),
-                        entreeSource.url(), entreeSource.type())));
+        SourceEntite source = sources.findByCandidatIdAndUrl(enregistre.getId(), entreeSource.url())
+                .orElseGet(() -> new SourceEntite(enregistre, entreeSource.titre(), entreeSource.url(),
+                        entreeSource.type(), parent));
+        source.renommer(entreeSource.titre());
+        return sources.save(source);
     }
 
     /** Retrouve la version par son empreinte, ou l'enregistre si ce texte est nouveau. */

@@ -7,6 +7,8 @@
 #
 # Le collecteur (POST /api/collecte) télécharge chaque URL, convertit, nettoie et détecte les changements.
 # fichier-local (facultatif) : plan B, texte déposé dans donnees/programmes/ si le site bloque le téléchargement.
+# suivre-liens: true (facultatif) : la page est un sommaire ; le collecteur suit les liens situés sous son adresse
+#   (même site, un seul niveau) et traite chaque page comme une source distincte, rattachée au sommaire.
 # Toute modification de ce fichier demande de redémarrer le backend.
 
 comparateur:
@@ -20,6 +22,10 @@ comparateur:
             url: A_COMPLETER              # URL officielle du PDF (celle d'où il a été téléchargé)
             type: PDF
             fichier-local: lfi_comptes-publics_2026-10.txt
+          - titre: "L'Avenir en commun — livre programme (version en ligne)"
+            url: https://melenchon2027.fr/programme/livre/
+            type: HTML
+            suivre-liens: true            # sommaire : chaque partie et chapitre devient une source
 
       - slug: rn
         nom: Rassemblement national       # à remplacer par le nom du candidat une fois désigné
