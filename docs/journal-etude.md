@@ -142,6 +142,14 @@ Critères écartés volontairement : la « qualité d'analyse » ou la capacité
   pour repérer un chapitre ajouté ou renommé. Règle de suivi volontairement étroite : même site, sous l'adresse du
   sommaire, un seul niveau ; ce n'est pas un robot d'exploration. Le livre fait désormais foi pour ce candidat :
   le document budgétaire utilisé pour le banc d'essai est retiré du registre (le livre est plus complet).
+- **Embeddings : pas de modèle local, et un mini-banc plutôt qu'un gros (15/12/2026).** Un modèle d'embedding local
+  (Ollama) est gratuit en développement, mais en production il faudrait l'héberger à côté du site : serveur plus gros,
+  un service de plus à maintenir, pour économiser une fraction de centime par mois d'API. Décision : modèles par API
+  uniquement. Et pas de banc lourd : les bons modèles d'embedding diffèrent peu et coûtent presque rien, donc un gros
+  banc changerait rarement la décision. En revanche, un petit jeu de paires étiquetées à la main est indispensable pour
+  régler ce qui compte davantage : le seuil de distance (en dessous duquel on affiche « ce candidat ne s'est pas
+  prononcé », un réglage qui touche directement la neutralité) et le contenu vectorisé (résumé, citation, les deux).
+  Leçon de méthode : la taille d'un banc d'essai se proportionne à ce qu'il peut faire changer.
 - **Choix des modèles validé (22/11/2026).** GPT Sol pour l'extraction finale (meilleure couverture, très stable,
   environ 8 centimes par document), GPT Luna pendant le développement (bon marché et rapide). Le choix est inscrit
   dans la configuration (modèle par défaut selon l'environnement), pas seulement dans ce journal : changer de modèle

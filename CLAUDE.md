@@ -88,7 +88,8 @@ frontend/   Angular 22 (standalone, signals) — :4200, proxy /api → :8080 (pr
 3. PostgreSQL + pgvector, schéma relationnel, registre des sources, import des extractions (fait le 30/11/2026).
 4. Collecteur : téléchargement poli, conversion, nettoyage mesuré, détection des changements, extraction sur demande
    (fait le 07/12/2026). Reste : planification automatique (collecte périodique) quand le registre sera complet.
-5. **[PROCHAINE ÉTAPE]** RAG : embeddings des mesures vérifiées (pgvector), rapprochement entre candidats, recherche en langage naturel,
+5. **[PROCHAINE ÉTAPE]** RAG (modèles d'embedding par API uniquement, pas de modèle local ; mini-banc sur ~30 paires
+   étiquetées pour régler le seuil de distance et le contenu vectorisé, et confirmer le modèle) : embeddings des mesures vérifiées (pgvector), rapprochement entre candidats, recherche en langage naturel,
    résultats équilibrés par candidat. Documenter chaque concept dans `docs/apprendre-rag.md`.
 6. Front de comparaison : grille candidats × thèmes, chaque mesure liée à sa citation.
 7. Afficher les graphiques et schémas originaux des programmes à côté des mesures (sans interprétation par l'IA).
